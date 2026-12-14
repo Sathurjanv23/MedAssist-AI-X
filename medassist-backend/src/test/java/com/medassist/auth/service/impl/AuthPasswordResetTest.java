@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -45,7 +46,7 @@ class AuthPasswordResetTest {
                 .expiresAt(Instant.now().plusSeconds(600))
                 .used(false)
                 .build();
-        User user = User.builder().id("u1").email("user@example.com").password("old-hash").build();
+        User user = User.builder().id("u1").email("user@example.com").password("old-hash").refreshToken("active-refresh-token").build();
 
         when(tokenRepo.findByTokenHash(stored.getTokenHash())).thenReturn(Optional.of(stored));
         when(userRepo.findById("u1")).thenReturn(Optional.of(user));
@@ -54,6 +55,7 @@ class AuthPasswordResetTest {
         service.resetPassword(rawToken, "NewSecure1@");
 
         assertEquals("new-hash", user.getPassword());
+        assertNull(user.getRefreshToken());
         assertTrue(stored.isUsed());
         verify(userRepo).save(user);
         verify(tokenRepo).save(stored);
