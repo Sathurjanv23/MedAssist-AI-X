@@ -12,17 +12,27 @@ import com.medassist.common.exception.UnauthorizedException;
 import com.medassist.user.model.User;
 import com.medassist.user.repository.UserRepository;
 import com.medassist.security.JwtTokenProvider;
+import com.medassist.auth.model.PasswordResetToken;
+import com.medassist.auth.repository.PasswordResetTokenRepository;
 import com.medassist.auth.service.AuthService;
+import com.medassist.notification.email.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -37,6 +47,18 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+    private EmailService emailService;
+
+    @Autowired(required = false)
+    void setPasswordResetTokenRepository(PasswordResetTokenRepository passwordResetTokenRepository) {
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
+    }
+
+    @Autowired(required = false)
+    void setEmailService(EmailService emailService) {
+        this.emailService = emailService;
+    }
 
     @Override
     @Transactional
@@ -163,13 +185,60 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void initiatePasswordReset(String email) {
-        // TODO: generate reset token + send email
-        log.info("Password reset requested for: {}", email);
+        if (email == null || email.isBlank() || passwordResetTokenRepository == null) {
+            return;
+        }
+        String normalizedEmail = email.trim().toLowerCase();
+        userRepository.findByEmail(normalizedEmail).ifPresent(user -> {
+            byte[] bytes = new byte[32];
+            new SecureRandom().nextBytes(bytes);
+            String rawToken = HexFormat.of().formatHex(bytes);
+            PasswordResetToken resetToken = PasswordResetToken.builder()
+                    .tokenHash(sha256Hex(rawToken))
+                    .userId(user.getId())
+                    .expiresAt(Instant.now().plusSeconds(1800))
+                    .used(false)
+                    .build();
+            passwordResetTokenRepository.save(resetToken);
+            if (emailService != null) {
+                emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), rawToken);
+            }
+            log.info("Password reset token generated for userId={}", user.getId());
+        });
     }
 
     @Override
     public void resetPassword(String token, String newPassword) {
-        // TODO: validate token + update password
+        if (token == null || token.isBlank()) {
+            throw new BadRequestException("Invalid or expired password reset token");
+        }
+        if (newPassword == null || newPassword.length() < 8) {
+            throw new BadRequestException("Password must be at least 8 characters");
+        }
+        if (passwordResetTokenRepository == null) {
+            throw new BadRequestException("Password reset is unavailable");
+        }
+        PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenHash(sha256Hex(token.trim()))
+                .orElseThrow(() -> new BadRequestException("Invalid or expired password reset token"));
+        if (resetToken.isUsed() || resetToken.getExpiresAt() == null || resetToken.getExpiresAt().isBefore(Instant.now())) {
+            throw new BadRequestException("Invalid or expired password reset token");
+        }
+        User user = userRepository.findById(resetToken.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", resetToken.getUserId()));
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+        log.info("Password reset completed for userId={}", user.getId());
+    }
+
+    static String sha256Hex(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(input.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
     }
 
     @Override
