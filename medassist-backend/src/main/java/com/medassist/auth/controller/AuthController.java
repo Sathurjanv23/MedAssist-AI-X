@@ -6,6 +6,7 @@ import com.medassist.auth.dto.request.LoginRequest;
 import com.medassist.auth.dto.request.RefreshTokenRequest;
 import com.medassist.auth.dto.request.RegisterRequest;
 import com.medassist.auth.dto.request.ResetPasswordRequest;
+import com.medassist.auth.dto.request.VerifyEmailRequest;
 import com.medassist.auth.dto.response.AuthResponse;
 import com.medassist.auth.service.AuthService;
 import com.medassist.user.dto.response.UserResponse;
@@ -73,6 +74,14 @@ public class AuthController {
             @Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request.getToken(), request.getNewPassword());
         return ResponseEntity.ok(ApiResponse.success("Password has been reset successfully", null));
+    }
+
+    @PostMapping("/verify-email")
+    @Operation(summary = "Verify user email address with a single-use token")
+    public ResponseEntity<ApiResponse<Void>> verifyEmail(
+            @Valid @RequestBody VerifyEmailRequest request) {
+        authService.verifyEmail(request.getToken());
+        return ResponseEntity.ok(ApiResponse.success("Email verified successfully", null));
     }
 
     @PostMapping("/logout")
