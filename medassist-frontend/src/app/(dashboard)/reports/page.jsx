@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
@@ -257,19 +257,32 @@ export default function ReportsPage() {
                       </div>
 
                       {/* Extracted Values */}
-                      {selectedReport.analysisResult.extractedValues && Object.keys(selectedReport.analysisResult.extractedValues).length > 0 && (
-                        <div className="mb-6">
-                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Extracted Biomarkers</h4>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {Object.entries(selectedReport.analysisResult.extractedValues).map(([key, value]) => (
-                              <div key={key} className="p-3 bg-muted/40 rounded-lg border border-border">
-                                <p className="text-[10px] text-muted-foreground uppercase">{key}</p>
-                                <p className="text-sm font-bold text-foreground mt-0.5">{value}</p>
-                              </div>
-                            ))}
+                      {(() => {
+                        const extracted = selectedReport.analysisResult.extractedValues;
+                        const labValues = selectedReport.analysisResult.labValues;
+                        const entries = Array.isArray(labValues) && labValues.length > 0
+                          ? labValues.map((item, idx) => [
+                              item?.name || item?.testName || `Biomarker ${idx + 1}`,
+                              [item?.value, item?.unit].filter(Boolean).join(" ") || "—",
+                            ])
+                          : extracted && typeof extracted === "object"
+                            ? Object.entries(extracted)
+                            : [];
+                        if (entries.length === 0) return null;
+                        return (
+                          <div className="mb-6">
+                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Extracted Biomarkers</h4>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                              {entries.map(([key, value]) => (
+                                <div key={key} className="p-3 bg-muted/40 rounded-lg border border-border">
+                                  <p className="text-[10px] text-muted-foreground uppercase">{key}</p>
+                                  <p className="text-sm font-bold text-foreground mt-0.5">{value}</p>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
 
                       {/* Findings */}
                       {((selectedReport.analysisResult.findings ?? selectedReport.analysisResult.keyFindings) || []).length > 0 && (
