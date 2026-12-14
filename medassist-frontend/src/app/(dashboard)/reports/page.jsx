@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
@@ -257,46 +257,67 @@ export default function ReportsPage() {
                       </div>
 
                       {/* Extracted Values */}
-                      {selectedReport.analysisResult.extractedValues && Object.keys(selectedReport.analysisResult.extractedValues).length > 0 && (
-                        <div className="mb-6">
-                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Extracted Biomarkers</h4>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {Object.entries(selectedReport.analysisResult.extractedValues).map(([key, value]) => (
-                              <div key={key} className="p-3 bg-muted/40 rounded-lg border border-border">
-                                <p className="text-[10px] text-muted-foreground uppercase">{key}</p>
-                                <p className="text-sm font-bold text-foreground mt-0.5">{value}</p>
-                              </div>
-                            ))}
+                      {(() => {
+                        const extracted = selectedReport.analysisResult.extractedValues;
+                        const labValues = selectedReport.analysisResult.labValues;
+                        const entries = Array.isArray(labValues) && labValues.length > 0
+                          ? labValues.map((item, idx) => [
+                              item?.name || item?.testName || `Biomarker ${idx + 1}`,
+                              [item?.value, item?.unit].filter(Boolean).join(" ") || "—",
+                            ])
+                          : extracted && typeof extracted === "object"
+                            ? Object.entries(extracted)
+                            : [];
+                        if (entries.length === 0) return null;
+                        return (
+                          <div className="mb-6">
+                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Extracted Biomarkers</h4>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                              {entries.map(([key, value]) => (
+                                <div key={key} className="p-3 bg-muted/40 rounded-lg border border-border">
+                                  <p className="text-[10px] text-muted-foreground uppercase">{key}</p>
+                                  <p className="text-sm font-bold text-foreground mt-0.5">{value}</p>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
 
                       {/* Findings */}
-                      {selectedReport.analysisResult.findings && selectedReport.analysisResult.findings.length > 0 && (
+                      {((selectedReport.analysisResult.findings ?? selectedReport.analysisResult.keyFindings) || []).length > 0 && (
                         <div className="mb-6">
                           <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Key Findings</h4>
                           <div className="space-y-3">
-                            {selectedReport.analysisResult.findings.map((finding, idx) => (
+                            {(selectedReport.analysisResult.findings ?? selectedReport.analysisResult.keyFindings ?? []).map((finding, idx) => {
+                              const observation = typeof finding === "string" ? finding : finding?.observation ?? "Finding";
+                              const implication = typeof finding === "string" ? null : finding?.implication;
+                              const recommendation = typeof finding === "string" ? null : finding?.recommendation;
+                              const isCritical = typeof finding === "object" && finding !== null && Boolean(finding.isCritical);
+                              const hasDetails = Boolean(implication || recommendation);
+                              return (
                               <div key={idx} className="border border-border rounded-xl overflow-hidden bg-card">
                                 <button onClick={() => toggleFinding(idx.toString())} className="w-full p-4 flex items-center justify-between hover:bg-muted/30 transition-colors text-left">
                                   <div className="flex items-center gap-3">
-                                    <div className={`w-2 h-2 rounded-full ${finding.isCritical ? "bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.5)]" : "bg-emerald-400"}`} />
-                                    <span className="font-semibold text-sm text-foreground">{finding.observation}</span>
+                                    <div className={`w-2 h-2 rounded-full ${isCritical ? "bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.5)]" : "bg-emerald-400"}`} />
+                                    <span className="font-semibold text-sm text-foreground">{observation}</span>
                                   </div>
-                                  {expandedFindings.has(idx.toString()) ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+                                  {hasDetails ? (expandedFindings.has(idx.toString()) ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />) : null}
                                 </button>
                                 <AnimatePresence>
-                                  {expandedFindings.has(idx.toString()) && (
+                                  {hasDetails && expandedFindings.has(idx.toString()) && (
                                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="border-t border-border bg-muted/20">
                                       <div className="p-4 space-y-3 text-sm">
-                                        <div className="flex gap-2">
-                                          <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                                          <p className="text-muted-foreground"><span className="text-foreground font-medium block">AI Interpretation:</span> {finding.implication}</p>
-                                        </div>
-                                        {finding.recommendation && (
+                                        {implication && (
+                                          <div className="flex gap-2">
+                                            <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                                            <p className="text-muted-foreground"><span className="text-foreground font-medium block">AI Interpretation:</span> {implication}</p>
+                                          </div>
+                                        )}
+                                        {recommendation && (
                                           <div className="flex gap-2">
                                             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                                            <p className="text-muted-foreground"><span className="text-foreground font-medium block">Recommendation:</span> {finding.recommendation}</p>
+                                            <p className="text-muted-foreground"><span className="text-foreground font-medium block">Recommendation:</span> {recommendation}</p>
                                           </div>
                                         )}
                                       </div>
@@ -304,7 +325,8 @@ export default function ReportsPage() {
                                   )}
                                 </AnimatePresence>
                               </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         </div>
                       )}

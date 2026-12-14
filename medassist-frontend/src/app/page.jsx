@@ -1,7 +1,7 @@
 "use client";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Brain, FileText, Activity, Zap, Heart, ArrowRight, ChevronRight, Lock, Eye, BadgeCheck, Upload, Lightbulb, TrendingUp, AlertCircle, MessageSquare, Sun, Moon, } from "lucide-react";
 import { useTheme } from "next-themes";
 // ─────────────────────────────────────────────────────────────────────────────
@@ -84,8 +84,7 @@ export default function LandingPage() {
     const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
     const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
     const [activeFeature, setActiveFeature] = useState(null);
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
+    const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
     return (<div className="min-h-screen bg-background overflow-x-hidden">
       {/* ── Sticky Navbar ────────────────────────────────────────────── */}
       <nav className="fixed top-0 left-0 right-0 z-50 h-16">

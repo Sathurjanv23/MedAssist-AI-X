@@ -119,7 +119,7 @@ export default function MedicinesPage() {
                 <SectionHeader title="All Medicines" />
                 {medicines.length === 0 ? (
                   <div className="flex flex-col items-center py-8 text-center">
-                    <p className="text-sm text-muted-foreground">No medicines added yet. Click "Add Medicine" to begin tracking.</p>
+                    <p className="text-sm text-muted-foreground">No medicines added yet. Click &ldquo;Add Medicine&rdquo; to begin tracking.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">

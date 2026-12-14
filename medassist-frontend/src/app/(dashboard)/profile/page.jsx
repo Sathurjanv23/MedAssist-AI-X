@@ -1,5 +1,5 @@
 ﻿"use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useMutation } from "@tanstack/react-query";
 import { User, Mail, Phone, Calendar, Droplets, Camera, Save, Shield, Activity, Loader2 } from "lucide-react";
@@ -13,30 +13,17 @@ export default function ProfilePage() {
   const { user, setUser } = useAuthStore();
   const [isEditing, setIsEditing] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phoneNumber: "",
-    dateOfBirth: "",
-    bloodGroup: "",
-    gender: "",
+  const buildFormFromUser = (u) => ({
+    firstName: u?.firstName || "",
+    lastName: u?.lastName || "",
+    email: u?.email || "",
+    phoneNumber: u?.phoneNumber || "",
+    dateOfBirth: u?.dateOfBirth || "",
+    bloodGroup: u?.bloodGroup || "",
+    gender: u?.gender || "",
   });
 
-  // Load user data into form
-  useEffect(() => {
-    if (user) {
-      setForm({
-        firstName: user.firstName || "",
-        lastName: user.lastName || "",
-        email: user.email || "",
-        phoneNumber: user.phoneNumber || "",
-        dateOfBirth: user.dateOfBirth || "",
-        bloodGroup: user.bloodGroup || "",
-        gender: user.gender || "",
-      });
-    }
-  }, [user, isEditing]);
+  const [form, setForm] = useState(() => buildFormFromUser(user));
 
   const update = (k, v) => setForm((p) => ({ ...p, [k]: v }));
 
