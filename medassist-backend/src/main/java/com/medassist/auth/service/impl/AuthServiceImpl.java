@@ -18,6 +18,7 @@ import com.medassist.auth.repository.EmailVerificationTokenRepository;
 import com.medassist.auth.repository.PasswordResetTokenRepository;
 import com.medassist.auth.service.AuthService;
 import com.medassist.auth.service.LoginAttemptService;
+import com.medassist.auth.service.PasswordPolicyValidator;
 import com.medassist.notification.email.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -245,9 +246,7 @@ public class AuthServiceImpl implements AuthService {
         if (token == null || token.isBlank()) {
             throw new BadRequestException("Invalid or expired password reset token");
         }
-        if (newPassword == null || newPassword.length() < 8) {
-            throw new BadRequestException("Password must be at least 8 characters");
-        }
+        PasswordPolicyValidator.validate(newPassword);
         if (passwordResetTokenRepository == null) {
             throw new BadRequestException("Password reset is unavailable");
         }
