@@ -7,10 +7,10 @@ on:
       - 'medassist-frontend/**'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
-    branches: [ main, master, frontend, dev ]
-    paths:
-      - 'medassist-frontend/**'
-      - '.github/workflows/frontend-ci.yml'
+    branches: [ main, master, frontend, dev, 'medassist/**' ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
