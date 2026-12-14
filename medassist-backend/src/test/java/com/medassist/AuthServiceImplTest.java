@@ -4,6 +4,7 @@ import com.medassist.auth.dto.request.LoginRequest;
 import com.medassist.auth.dto.request.RefreshTokenRequest;
 import com.medassist.auth.dto.response.AuthResponse;
 import com.medassist.common.exception.BadRequestException;
+import com.medassist.common.exception.ConflictException;
 import com.medassist.common.exception.UnauthorizedException;
 import com.medassist.user.model.User;
 import com.medassist.user.repository.UserRepository;
@@ -100,7 +101,7 @@ class AuthServiceImplTest {
                 .gender("MALE").build();
 
         assertThatThrownBy(() -> authService.register(request))
-                .isInstanceOf(BadRequestException.class)
+                .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already exists");
     }
 
