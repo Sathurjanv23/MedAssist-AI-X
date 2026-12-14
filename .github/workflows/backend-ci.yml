@@ -28,7 +28,7 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build with Maven
+      - name: Build & Test with Maven
         run: |
           cd medassist-backend
-          mvn clean compile -DskipTests
+          mvn -B -ntp test
