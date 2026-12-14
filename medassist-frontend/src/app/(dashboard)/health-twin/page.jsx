@@ -74,14 +74,23 @@ export default function HealthTwinPage() {
     );
   }
 
-  const { healthScore, riskLevel, lifestyleScores, riskIndicators, bodyMetrics, aiInsights, recommendations } = twinData;
+  const { healthScore, riskLevel, lifestyleScore, lifestyleScores, riskIndicators, bodyMetrics, aiInsights, recommendations } = twinData;
 
-  const lifestyleArray = lifestyleScores ? Object.entries(lifestyleScores).map(([key, value]) => ({
-    name: key,
-    score: value,
-    color: lifestyleColors[key] || "#primary",
-    icon: lifestyleIcons[key] || Activity,
-  })) : [];
+  const lifestyleArray = lifestyleScores && typeof lifestyleScores === "object"
+    ? Object.entries(lifestyleScores).map(([key, value]) => ({
+        name: key,
+        score: value,
+        color: lifestyleColors[key] || "#06b6d4",
+        icon: lifestyleIcons[key] || Activity,
+      }))
+    : typeof lifestyleScore === "number"
+      ? [{
+          name: "Overall Lifestyle",
+          score: lifestyleScore,
+          color: "#06b6d4",
+          icon: Activity,
+        }]
+      : [];
 
   const radialData = lifestyleArray.map((s) => ({ name: s.name, value: s.score, fill: s.color }));
 
