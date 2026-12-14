@@ -17,12 +17,15 @@ import com.medassist.auth.model.PasswordResetToken;
 import com.medassist.auth.repository.EmailVerificationTokenRepository;
 import com.medassist.auth.repository.PasswordResetTokenRepository;
 import com.medassist.auth.service.AuthService;
+import com.medassist.auth.service.LoginAttemptService;
+import com.medassist.auth.service.PasswordPolicyValidator;
 import com.medassist.notification.email.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +55,12 @@ public class AuthServiceImpl implements AuthService {
     private PasswordResetTokenRepository passwordResetTokenRepository;
     private EmailVerificationTokenRepository emailVerificationTokenRepository;
     private EmailService emailService;
+    private LoginAttemptService loginAttemptService;
+
+    @Autowired(required = false)
+    void setLoginAttemptService(LoginAttemptService loginAttemptService) {
+        this.loginAttemptService = loginAttemptService;
+    }
 
     @Autowired(required = false)
     void setEmailVerificationTokenRepository(EmailVerificationTokenRepository emailVerificationTokenRepository) {
@@ -119,11 +128,25 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse login(LoginRequest request) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (loginAttemptService != null && loginAttemptService.isBlocked(normalizedEmail)) {
+            throw new UnauthorizedException("Too many failed login attempts. Please try again later.");
+        }
         // Authenticate via Spring Security (verifies password + active status)
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getEmail().toLowerCase(),
-                        request.getPassword()));
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            normalizedEmail,
+                            request.getPassword()));
+        } catch (AuthenticationException ex) {
+            if (loginAttemptService != null) {
+                loginAttemptService.recordFailure(normalizedEmail);
+            }
+            throw ex;
+        }
+        if (loginAttemptService != null) {
+            loginAttemptService.reset(normalizedEmail);
+        }
 
         User user = userRepository.findByEmail(request.getEmail().toLowerCase())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "email", request.getEmail()));
@@ -223,9 +246,7 @@ public class AuthServiceImpl implements AuthService {
         if (token == null || token.isBlank()) {
             throw new BadRequestException("Invalid or expired password reset token");
         }
-        if (newPassword == null || newPassword.length() < 8) {
-            throw new BadRequestException("Password must be at least 8 characters");
-        }
+        PasswordPolicyValidator.validate(newPassword);
         if (passwordResetTokenRepository == null) {
             throw new BadRequestException("Password reset is unavailable");
         }

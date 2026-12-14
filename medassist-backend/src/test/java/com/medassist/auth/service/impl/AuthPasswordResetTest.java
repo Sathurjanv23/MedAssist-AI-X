@@ -85,6 +85,7 @@ class AuthPasswordResetTest {
 
         assertThrows(BadRequestException.class, () -> service.resetPassword(expiredToken, "NewSecure1@"));
         assertThrows(BadRequestException.class, () -> service.resetPassword("unknown", "NewSecure1@"));
+        assertThrows(BadRequestException.class, () -> service.resetPassword("any-token", "weakpass"));
     }
 
     @Test
