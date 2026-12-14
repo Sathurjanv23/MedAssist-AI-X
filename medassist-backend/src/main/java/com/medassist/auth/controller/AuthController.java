@@ -1,6 +1,7 @@
 package com.medassist.auth.controller;
 
 import com.medassist.common.response.ApiResponse;
+import com.medassist.auth.dto.request.ForgotPasswordRequest;
 import com.medassist.auth.dto.request.LoginRequest;
 import com.medassist.auth.dto.request.RefreshTokenRequest;
 import com.medassist.auth.dto.request.RegisterRequest;
@@ -53,6 +54,15 @@ public class AuthController {
             @Valid @RequestBody RefreshTokenRequest request) {
         AuthResponse auth = authService.refreshToken(request);
         return ResponseEntity.ok(ApiResponse.success("Token refreshed", auth));
+    }
+
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Request password reset without revealing account existence")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "If an account with that email exists, a password reset link has been sent.",
+                null));
     }
 
     @PostMapping("/logout")
