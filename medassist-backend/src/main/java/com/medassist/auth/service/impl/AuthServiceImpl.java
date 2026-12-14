@@ -226,6 +226,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findById(resetToken.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", resetToken.getUserId()));
         user.setPassword(passwordEncoder.encode(newPassword));
+        user.setRefreshToken(null);
         userRepository.save(user);
         resetToken.setUsed(true);
         passwordResetTokenRepository.save(resetToken);
