@@ -15,6 +15,7 @@ import com.medassist.security.JwtTokenProvider;
 import com.medassist.auth.model.PasswordResetToken;
 import com.medassist.auth.repository.PasswordResetTokenRepository;
 import com.medassist.auth.service.AuthService;
+import com.medassist.notification.email.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,10 +48,16 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
     private PasswordResetTokenRepository passwordResetTokenRepository;
+    private EmailService emailService;
 
     @Autowired(required = false)
     void setPasswordResetTokenRepository(PasswordResetTokenRepository passwordResetTokenRepository) {
         this.passwordResetTokenRepository = passwordResetTokenRepository;
+    }
+
+    @Autowired(required = false)
+    void setEmailService(EmailService emailService) {
+        this.emailService = emailService;
     }
 
     @Override
@@ -193,6 +200,9 @@ public class AuthServiceImpl implements AuthService {
                     .used(false)
                     .build();
             passwordResetTokenRepository.save(resetToken);
+            if (emailService != null) {
+                emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), rawToken);
+            }
             log.info("Password reset token generated for userId={}", user.getId());
         });
     }
