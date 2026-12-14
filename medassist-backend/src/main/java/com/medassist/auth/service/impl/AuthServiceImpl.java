@@ -166,6 +166,9 @@ public class AuthServiceImpl implements AuthService {
         if (!refreshToken.equals(user.getRefreshToken())) {
             throw new UnauthorizedException("Refresh token has been revoked");
         }
+        if (!user.isActive()) {
+            throw new UnauthorizedException("Account is deactivated");
+        }
 
         String newAccessToken = jwtTokenProvider.generateAccessToken(user);
         String newRefreshToken = jwtTokenProvider.generateRefreshToken(user);
