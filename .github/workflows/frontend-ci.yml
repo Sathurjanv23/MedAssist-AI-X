@@ -28,8 +28,9 @@ jobs:
           cache: 'npm'
           cache-dependency-path: medassist-frontend/package-lock.json
 
-      - name: Install Dependencies & Build
+      - name: Install Dependencies, Lint & Build
         run: |
           cd medassist-frontend
           npm ci
+          npm run lint
           npm run build
