@@ -11,6 +11,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -38,7 +39,8 @@ class HealthServiceImplScoreTest {
         createService(healthRepo).recalculateHealthScore("u1");
 
         assertEquals(100, hd.getHealthScore());
-        assertEquals("LOW", hd.getRiskLevel());
+        assertEquals("UNVALIDATED", hd.getRiskLevel());
+        assertTrue(hd.getRecommendations().stream().anyMatch(r -> r.contains("not a clinical diagnosis")));
     }
 
     @Test
@@ -54,7 +56,7 @@ class HealthServiceImplScoreTest {
         createService(healthRepo).recalculateHealthScore("u2");
 
         assertEquals(0, hd.getHealthScore());
-        assertEquals("HIGH", hd.getRiskLevel());
+        assertEquals("UNVALIDATED", hd.getRiskLevel());
     }
 
     @Test

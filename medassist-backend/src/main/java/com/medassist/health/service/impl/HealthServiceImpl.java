@@ -106,8 +106,10 @@ public class HealthServiceImpl implements HealthService {
             int score = Math.max(0, Math.min(100, Math.round((rawScore * 100.0f) / maxScore)));
             hd.setHealthScore(score);
             hd.setAiInsights(insights);
+            recommendations.add("Wellness estimate only — not a clinical diagnosis. Consult a healthcare professional for medical evaluation.");
             hd.setRecommendations(recommendations);
-            hd.setRiskLevel(score >= 75 ? "LOW" : score >= 50 ? "MODERATE" : "HIGH");
+            // Do not emit unvalidated clinical risk labels (LOW/MODERATE/HIGH) from heuristic wellness inputs
+            hd.setRiskLevel("UNVALIDATED");
         } else if (hasAnyData) {
             hd.setHealthScore(null);
             hd.setAiInsights(insights);
