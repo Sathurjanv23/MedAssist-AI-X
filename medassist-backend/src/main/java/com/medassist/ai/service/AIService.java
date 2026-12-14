@@ -1,5 +1,7 @@
 package com.medassist.ai.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medassist.common.constants.AppConstants;
 import com.medassist.ai.dto.request.ChatRequest;
 import com.medassist.ai.dto.request.SymptomRequest;
@@ -220,15 +222,76 @@ public class AIService {
                 .orElse("en");
     }
 
-    private MedicalReport.AnalysisResult parseAnalysisResult(String response) {
-        // Simple fallback parser â€” in production use Jackson to parse JSON from AI
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    MedicalReport.AnalysisResult parseAnalysisResult(String response) {
+        if (response == null || response.isBlank()) {
+            return MedicalReport.AnalysisResult.builder()
+                    .summary("Analysis unavailable — empty response.")
+                    .keyFindings(List.of())
+                    .riskLevel("UNKNOWN")
+                    .recommendations(List.of("Please consult your healthcare provider for a complete evaluation."))
+                    .doctorQuestions(List.of("Please review these results with your doctor."))
+                    .build();
+        }
+
+        String trimmed = response.trim();
+        if (trimmed.startsWith("```")) {
+            int firstNewline = trimmed.indexOf('\n');
+            int lastFence = trimmed.lastIndexOf("```");
+            if (firstNewline > 0 && lastFence > firstNewline) {
+                trimmed = trimmed.substring(firstNewline + 1, lastFence).trim();
+            }
+        }
+
+        try {
+            JsonNode node = OBJECT_MAPPER.readTree(trimmed);
+            if (node != null && node.isObject()) {
+                String summary = node.hasNonNull("summary") ? node.get("summary").asText() : "";
+                String riskLevel = node.hasNonNull("riskLevel") && !node.get("riskLevel").asText().isBlank()
+                        ? node.get("riskLevel").asText().trim().toUpperCase()
+                        : "UNKNOWN";
+                List<String> keyFindings = readStringList(node.get("keyFindings"));
+                List<String> recommendations = readStringList(node.get("recommendations"));
+                if (recommendations.isEmpty()) {
+                    recommendations = List.of("Please consult your healthcare provider for a complete evaluation.");
+                }
+                List<String> doctorQuestions = readStringList(node.get("doctorQuestions"));
+                if (doctorQuestions.isEmpty()) {
+                    doctorQuestions = List.of("Please review these results with your doctor.");
+                }
+                return MedicalReport.AnalysisResult.builder()
+                        .summary(summary.isBlank() ? "Analysis completed; review findings with your doctor." : summary)
+                        .keyFindings(keyFindings)
+                        .riskLevel(riskLevel)
+                        .recommendations(recommendations)
+                        .doctorQuestions(doctorQuestions)
+                        .build();
+            }
+        } catch (Exception e) {
+            log.warn("Failed to parse AI analysis JSON; falling back to UNKNOWN riskLevel: {}", e.getMessage());
+        }
+
         return MedicalReport.AnalysisResult.builder()
-                .summary(response.length() > 500 ? response.substring(0, 500) : response)
-                .keyFindings(List.of("See full analysis above"))
-                .riskLevel("LOW")
+                .summary(trimmed.length() > 500 ? trimmed.substring(0, 500) : trimmed)
+                .keyFindings(List.of())
+                .riskLevel("UNKNOWN")
                 .recommendations(List.of("Please consult your healthcare provider for a complete evaluation."))
                 .doctorQuestions(List.of("Please review these results with your doctor."))
                 .build();
+    }
+
+    private List<String> readStringList(JsonNode arrayNode) {
+        if (arrayNode == null || !arrayNode.isArray()) {
+            return List.of();
+        }
+        List<String> items = new ArrayList<>();
+        for (JsonNode item : arrayNode) {
+            if (item != null && item.isTextual() && !item.asText().isBlank()) {
+                items.add(item.asText());
+            }
+        }
+        return items;
     }
 }
 
