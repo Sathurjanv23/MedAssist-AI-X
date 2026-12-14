@@ -5,6 +5,7 @@ import com.medassist.auth.dto.request.ForgotPasswordRequest;
 import com.medassist.auth.dto.request.LoginRequest;
 import com.medassist.auth.dto.request.RefreshTokenRequest;
 import com.medassist.auth.dto.request.RegisterRequest;
+import com.medassist.auth.dto.request.ResetPasswordRequest;
 import com.medassist.auth.dto.response.AuthResponse;
 import com.medassist.auth.service.AuthService;
 import com.medassist.user.dto.response.UserResponse;
@@ -60,9 +61,18 @@ public class AuthController {
     @Operation(summary = "Request password reset without revealing account existence")
     public ResponseEntity<ApiResponse<Void>> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
+        authService.initiatePasswordReset(request.getEmail());
         return ResponseEntity.ok(ApiResponse.success(
                 "If an account with that email exists, a password reset link has been sent.",
                 null));
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Complete password reset with a single-use token")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request.getToken(), request.getNewPassword());
+        return ResponseEntity.ok(ApiResponse.success("Password has been reset successfully", null));
     }
 
     @PostMapping("/logout")
