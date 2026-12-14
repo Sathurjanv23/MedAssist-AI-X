@@ -1,6 +1,7 @@
 package com.medassist.report.service.impl;
 
 import com.medassist.ai.service.AIService;
+import com.medassist.common.exception.BadRequestException;
 import com.medassist.ocr.model.OcrModels;
 import com.medassist.ocr.service.OcrService;
 import com.medassist.report.dto.response.ReportResponse;
@@ -34,8 +35,23 @@ public class ReportServiceImpl implements ReportService {
     private final TimelineService timelineService;
     private final OcrService ocrService;
 
+    private static final long MAX_REPORT_BYTES = 10L * 1024 * 1024;
+    private static final java.util.Set<String> ALLOWED_CONTENT_TYPES = java.util.Set.of(
+            "application/pdf", "image/png", "image/jpeg", "image/jpg", "image/webp"
+    );
+
     @Override
     public ReportResponse uploadAndProcess(String userId, MultipartFile file, String reportType) {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("Report file must not be empty");
+        }
+        if (file.getSize() > MAX_REPORT_BYTES) {
+            throw new BadRequestException("Report file exceeds maximum allowed size of 10 MB");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
+            throw new BadRequestException("Unsupported report file type. Allowed: PDF, PNG, JPEG, WEBP");
+        }
         // 1. Upload to S3
         String fileUrl = s3StorageService.uploadReport(userId, file);
 
