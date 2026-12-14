@@ -170,7 +170,9 @@ public class ReportServiceImpl implements ReportService {
     public void deleteReport(String userId, String reportId) {
         MedicalReport report = reportRepository.findByIdAndUserId(reportId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Report", "id", reportId));
-        // Extract S3 key from URL and delete
+        if (report.getFileUrl() != null && !report.getFileUrl().isBlank()) {
+            s3StorageService.deleteFile(report.getFileUrl());
+        }
         reportRepository.delete(report);
     }
 
