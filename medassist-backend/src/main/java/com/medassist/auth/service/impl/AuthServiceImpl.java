@@ -12,7 +12,9 @@ import com.medassist.common.exception.UnauthorizedException;
 import com.medassist.user.model.User;
 import com.medassist.user.repository.UserRepository;
 import com.medassist.security.JwtTokenProvider;
+import com.medassist.auth.model.EmailVerificationToken;
 import com.medassist.auth.model.PasswordResetToken;
+import com.medassist.auth.repository.EmailVerificationTokenRepository;
 import com.medassist.auth.repository.PasswordResetTokenRepository;
 import com.medassist.auth.service.AuthService;
 import com.medassist.notification.email.EmailService;
@@ -48,7 +50,13 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
     private PasswordResetTokenRepository passwordResetTokenRepository;
+    private EmailVerificationTokenRepository emailVerificationTokenRepository;
     private EmailService emailService;
+
+    @Autowired(required = false)
+    void setEmailVerificationTokenRepository(EmailVerificationTokenRepository emailVerificationTokenRepository) {
+        this.emailVerificationTokenRepository = emailVerificationTokenRepository;
+    }
 
     @Autowired(required = false)
     void setPasswordResetTokenRepository(PasswordResetTokenRepository passwordResetTokenRepository) {
@@ -244,7 +252,27 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void verifyEmail(String token) {
-        // TODO: validate verification token
+        if (token == null || token.isBlank()) {
+            throw new BadRequestException("Invalid or expired verification token");
+        }
+        if (emailVerificationTokenRepository == null) {
+            throw new BadRequestException("Email verification is unavailable");
+        }
+        EmailVerificationToken verificationToken = emailVerificationTokenRepository
+                .findByTokenHash(sha256Hex(token.trim()))
+                .orElseThrow(() -> new BadRequestException("Invalid or expired verification token"));
+        if (verificationToken.isUsed()
+                || verificationToken.getExpiresAt() == null
+                || verificationToken.getExpiresAt().isBefore(Instant.now())) {
+            throw new BadRequestException("Invalid or expired verification token");
+        }
+        User user = userRepository.findById(verificationToken.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", verificationToken.getUserId()));
+        user.setEmailVerified(true);
+        userRepository.save(user);
+        verificationToken.setUsed(true);
+        emailVerificationTokenRepository.save(verificationToken);
+        log.info("Email verified for userId={}", user.getId());
     }
 
     private UserResponse mapToUserResponse(User user) {
