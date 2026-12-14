@@ -67,7 +67,8 @@ public class HealthServiceImpl implements HealthService {
     }
 
     private void recalculateScore(HealthData hd) {
-        int score = 0;
+        int rawScore = 0;
+        int maxScore = 0;
         boolean hasAnyData = false;
         List<String> insights = new ArrayList<>();
         List<String> recommendations = new ArrayList<>();
@@ -75,35 +76,43 @@ public class HealthServiceImpl implements HealthService {
         // Sleep scoring
         if (hd.getSleepData() != null) {
             hasAnyData = true;
-            double sleep = hd.getSleepData().getAvgHoursPerNight() != null
-                    ? hd.getSleepData().getAvgHoursPerNight() : 0;
-            if (sleep >= 7 && sleep <= 9) { score += 15; }
-            else if (sleep >= 6) { score += 8; recommendations.add("Aim for 7-9 hours of sleep per night."); }
-            else { recommendations.add("Your sleep is significantly below recommended levels. Prioritize sleep health."); }
+            if (hd.getSleepData().getAvgHoursPerNight() != null) {
+                maxScore += 15;
+                double sleep = hd.getSleepData().getAvgHoursPerNight();
+                if (sleep >= 7 && sleep <= 9) { rawScore += 15; }
+                else if (sleep >= 6) { rawScore += 8; recommendations.add("Aim for 7-9 hours of sleep per night."); }
+                else { recommendations.add("Your sleep is significantly below recommended levels. Prioritize sleep health."); }
+            }
         }
 
         // Activity scoring
         if (hd.getActivityData() != null) {
             hasAnyData = true;
-            int steps = hd.getActivityData().getStepsPerDay() != null
-                    ? hd.getActivityData().getStepsPerDay() : 0;
-            if (steps >= 10000) { score += 20; insights.add("Excellent activity level!"); }
-            else if (steps >= 7500) { score += 13; }
-            else if (steps >= 5000) { score += 7; recommendations.add("Try to reach 10,000 steps per day."); }
-            else { score -= 5; recommendations.add("Increase your daily activity â€” even short walks help!"); }
+            if (hd.getActivityData().getStepsPerDay() != null) {
+                maxScore += 20;
+                int steps = hd.getActivityData().getStepsPerDay();
+                if (steps >= 10000) { rawScore += 20; insights.add("Excellent activity level!"); }
+                else if (steps >= 7500) { rawScore += 13; }
+                else if (steps >= 5000) { rawScore += 7; recommendations.add("Try to reach 10,000 steps per day."); }
+                else { recommendations.add("Increase your daily activity — even short walks help!"); }
+            }
         }
 
         if (hd.getNutritionData() != null) {
             hasAnyData = true;
         }
 
-        if (hasAnyData) {
-            // Clamp score
-            score = Math.max(0, Math.min(100, score));
+        if (hasAnyData && maxScore > 0) {
+            int score = Math.max(0, Math.min(100, Math.round((rawScore * 100.0f) / maxScore)));
             hd.setHealthScore(score);
             hd.setAiInsights(insights);
             hd.setRecommendations(recommendations);
             hd.setRiskLevel(score >= 75 ? "LOW" : score >= 50 ? "MODERATE" : "HIGH");
+        } else if (hasAnyData) {
+            hd.setHealthScore(null);
+            hd.setAiInsights(insights);
+            hd.setRecommendations(recommendations);
+            hd.setRiskLevel("UNKNOWN");
         } else {
             hd.setHealthScore(null);
             hd.setAiInsights(null);
