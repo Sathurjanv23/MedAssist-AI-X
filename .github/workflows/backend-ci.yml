@@ -16,6 +16,11 @@ jobs:
   build:
     name: Build & Test Backend
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
 
     steps:
       - name: Checkout Code
@@ -31,4 +36,4 @@ jobs:
       - name: Build & Test with Maven
         run: |
           cd medassist-backend
-          mvn -B -ntp test
+          mvn -B -ntp test -Dspring.autoconfigure.exclude=de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongoAutoConfiguration -Dspring.data.mongodb.uri=mongodb://localhost:27017/medassist_test
