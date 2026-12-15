@@ -77,5 +77,12 @@ class HealthTrendsQueryTest {
 
         assertEquals(2L, service.countHealthTrends("u1", "sleep_hours", t1, t3));
         assertEquals(3L, service.countHealthTrends("u1", null, null, null));
+
+        org.mockito.Mockito.clearInvocations(repo);
+        java.util.Map.Entry<Long, List<HealthTwinResponse.HealthTrendResponse>> singleRead =
+                service.getHealthTrendsWithCount("u1", "sleep_hours", t1, t3, 0, 1);
+        assertEquals(2L, singleRead.getKey());
+        assertEquals(1, singleRead.getValue().size());
+        org.mockito.Mockito.verify(repo, org.mockito.Mockito.times(1)).findByUserId("u1");
     }
 }
