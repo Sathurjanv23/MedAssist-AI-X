@@ -242,6 +242,7 @@ export default function HealthTwinPage() {
         </GlowCard>
 
         <ManualHealthObservationCard />
+        <BodyMetricsEntryCard bodyMetrics={twinData?.bodyMetrics} />
         <HealthTrendsHistoryCard trends={twinData?.trends || twinData?.healthTrends || []} />
       </div>
     </PageTransition>
@@ -434,6 +435,117 @@ function HealthTrendsHistoryCard({ trends }) {
           ))}
         </div>
       )}
+    </GlowCard>
+  );
+}
+
+function BodyMetricsEntryCard({ bodyMetrics }) {
+  const queryClient = useQueryClient();
+  const [weightKg, setWeightKg] = useState("");
+  const [heightCm, setHeightCm] = useState("");
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
+
+  const mutation = useMutation({
+    mutationFn: (payload) => healthApi.updateHealthData(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["health-twin"] });
+      queryClient.invalidateQueries({ queryKey: ["health-data"] });
+      setFeedback({ type: "success", message: "Body metrics saved." });
+    },
+    onError: (err) => {
+      setFeedback({
+        type: "error",
+        message: err?.response?.data?.message || "Failed to save body metrics.",
+      });
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setFeedback({ type: "", message: "" });
+    const body = {};
+    if (weightKg !== "") {
+      const w = Number(weightKg);
+      if (Number.isNaN(w) || w <= 0 || w > 500) {
+        setFeedback({ type: "error", message: "Weight must be between 0 and 500 kg." });
+        return;
+      }
+      body.weightKg = w;
+    }
+    if (heightCm !== "") {
+      const h = Number(heightCm);
+      if (Number.isNaN(h) || h <= 0 || h > 300) {
+        setFeedback({ type: "error", message: "Height must be between 0 and 300 cm." });
+        return;
+      }
+      body.heightCm = h;
+    }
+    if (Object.keys(body).length === 0) {
+      setFeedback({ type: "error", message: "Enter weight or height." });
+      return;
+    }
+    mutation.mutate({ bodyMetrics: body });
+  };
+
+  return (
+    <GlowCard delay={0.3} glowColor="cyan" className="lg:col-span-3">
+      <SectionHeader
+        title="Body Metrics & BMI"
+        subtitle={
+          bodyMetrics?.bmi != null
+            ? `Current BMI: ${bodyMetrics.bmi}`
+            : "Enter both weight and height to calculate BMI"
+        }
+      />
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div>
+          <label htmlFor="obs-weight" className="block text-xs font-medium text-muted-foreground mb-1">
+            Weight (kg)
+          </label>
+          <input
+            id="obs-weight"
+            type="number"
+            step="0.1"
+            value={weightKg}
+            onChange={(e) => setWeightKg(e.target.value)}
+            placeholder={bodyMetrics?.weightKg != null ? String(bodyMetrics.weightKg) : "e.g. 70.5"}
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+          />
+        </div>
+        <div>
+          <label htmlFor="obs-height" className="block text-xs font-medium text-muted-foreground mb-1">
+            Height (cm)
+          </label>
+          <input
+            id="obs-height"
+            type="number"
+            step="0.1"
+            value={heightCm}
+            onChange={(e) => setHeightCm(e.target.value)}
+            placeholder={bodyMetrics?.heightCm != null ? String(bodyMetrics.heightCm) : "e.g. 175"}
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+          />
+        </div>
+        <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+          >
+            {mutation.isPending ? "Saving..." : "Save Body Metrics"}
+          </button>
+          {feedback.message && (
+            <span
+              role="status"
+              className={`text-xs font-medium ${
+                feedback.type === "error" ? "text-destructive" : "text-emerald-500"
+              }`}
+            >
+              {feedback.message}
+            </span>
+          )}
+        </div>
+      </form>
     </GlowCard>
   );
 }
