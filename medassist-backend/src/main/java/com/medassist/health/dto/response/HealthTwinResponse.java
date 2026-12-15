@@ -80,6 +80,7 @@ public class HealthTwinResponse {
         private String direction;
         private Double previousValue;
         private Double currentValue;
+        private String source;
         private LocalDateTime recordedAt;
     }
 

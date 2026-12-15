@@ -122,6 +122,7 @@ public class HealthData {
         private String direction;    // UP, DOWN, STABLE
         private Double previousValue;
         private Double currentValue;
+        private String source;
         private LocalDateTime recordedAt;
     }
 

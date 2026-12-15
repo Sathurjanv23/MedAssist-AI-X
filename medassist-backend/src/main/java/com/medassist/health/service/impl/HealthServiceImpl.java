@@ -146,6 +146,7 @@ public class HealthServiceImpl implements HealthService {
                 .direction(direction)
                 .previousValue(previousValue)
                 .currentValue(currentValue)
+                .source("MANUAL")
                 .recordedAt(java.time.LocalDateTime.now())
                 .build());
         if (existing.getHealthTrends().size() > 50) {
@@ -273,6 +274,7 @@ public class HealthServiceImpl implements HealthService {
                             .direction(t.getDirection())
                             .previousValue(t.getPreviousValue())
                             .currentValue(t.getCurrentValue())
+                            .source(t.getSource())
                             .recordedAt(t.getRecordedAt())
                             .build())
                     .toList();
