@@ -242,6 +242,7 @@ export default function HealthTwinPage() {
         </GlowCard>
 
         <ManualHealthObservationCard />
+        <HealthTrendsHistoryCard trends={twinData?.healthTrends || []} />
       </div>
     </PageTransition>
   );
@@ -393,6 +394,46 @@ function ManualHealthObservationCard() {
           )}
         </div>
       </form>
+    </GlowCard>
+  );
+}
+
+function HealthTrendsHistoryCard({ trends }) {
+  const recent = [...trends].reverse().slice(0, 10);
+  return (
+    <GlowCard delay={0.32} glowColor="indigo" className="lg:col-span-3">
+      <SectionHeader title="Measurement History" subtitle="Recent recorded health observation changes" />
+      {recent.length === 0 ? (
+        <p className="text-sm text-muted-foreground mt-4">
+          No measurement history recorded yet. Log an observation above to start tracking trends.
+        </p>
+      ) : (
+        <div className="mt-4 divide-y divide-border">
+          {recent.map((t, idx) => (
+            <div key={`${t.metric}-${t.recordedAt || idx}`} className="py-2.5 flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-foreground capitalize">
+                  {(t.metric || "").replace(/_/g, " ")}
+                </span>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                  {t.direction || "STABLE"}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="font-semibold text-foreground">
+                  {t.previousValue != null ? `${t.previousValue} -> ` : ""}
+                  {t.currentValue}
+                </span>
+                {t.recordedAt && (
+                  <p className="text-[11px] text-muted-foreground">
+                    {new Date(t.recordedAt).toLocaleString()}
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </GlowCard>
   );
 }
