@@ -61,8 +61,7 @@ public class HealthServiceImpl implements HealthService {
 
     private void mergeSleepData(HealthData existing, HealthData.SleepData incoming) {
         if (existing.getSleepData() == null) {
-            existing.setSleepData(incoming);
-            return;
+            existing.setSleepData(HealthData.SleepData.builder().build());
         }
         HealthData.SleepData target = existing.getSleepData();
         if (incoming.getAvgHoursPerNight() != null) {
@@ -76,8 +75,7 @@ public class HealthServiceImpl implements HealthService {
 
     private void mergeActivityData(HealthData existing, HealthData.ActivityData incoming) {
         if (existing.getActivityData() == null) {
-            existing.setActivityData(incoming);
-            return;
+            existing.setActivityData(HealthData.ActivityData.builder().build());
         }
         HealthData.ActivityData target = existing.getActivityData();
         if (incoming.getStepsPerDay() != null) {
@@ -93,8 +91,7 @@ public class HealthServiceImpl implements HealthService {
 
     private void mergeNutritionData(HealthData existing, HealthData.NutritionData incoming) {
         if (existing.getNutritionData() == null) {
-            existing.setNutritionData(incoming);
-            return;
+            existing.setNutritionData(HealthData.NutritionData.builder().build());
         }
         HealthData.NutritionData target = existing.getNutritionData();
         if (incoming.getDailyCalories() != null) target.setDailyCalories(incoming.getDailyCalories());
