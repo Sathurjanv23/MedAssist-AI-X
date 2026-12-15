@@ -141,8 +141,15 @@ public class ReportServiceImpl implements ReportService {
 
             // Update report with results
             report.setAnalysisResult(result);
-            report.setStatus("COMPLETED");
             report.setProcessingCompletedAt(LocalDateTime.now());
+            if (result == null || "UNAVAILABLE".equalsIgnoreCase(result.getRiskLevel())) {
+                report.setStatus("FAILED");
+                report.setErrorMessage("AI analysis is temporarily unavailable");
+                reportRepository.save(report);
+                log.warn("Report analysis unavailable for {}", reportId);
+                return CompletableFuture.completedFuture(mapToResponse(report));
+            }
+            report.setStatus("COMPLETED");
             reportRepository.save(report);
 
             log.info("Report analysis completed: {}", reportId);
