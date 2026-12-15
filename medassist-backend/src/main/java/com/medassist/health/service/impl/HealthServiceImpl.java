@@ -334,11 +334,12 @@ public class HealthServiceImpl implements HealthService {
                         .build())
                 .toList();
 
-        int fromIdx = page * size;
-        if (fromIdx >= filtered.size()) {
+        long fromIdxLong = (long) page * size;
+        if (fromIdxLong >= filtered.size()) {
             return List.of();
         }
-        int toIdx = Math.min(fromIdx + size, filtered.size());
+        int fromIdx = (int) fromIdxLong;
+        int toIdx = (int) Math.min(fromIdxLong + size, (long) filtered.size());
         return filtered.subList(fromIdx, toIdx);
     }
 
