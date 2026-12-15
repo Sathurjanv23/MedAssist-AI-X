@@ -55,24 +55,33 @@ export default function HealthTwinPage() {
     !twinData.sleepData &&
     !twinData.activityData &&
     !twinData.nutritionData &&
+    !twinData.bodyMetrics &&
+    !(twinData.trends?.length) &&
+    !(twinData.healthTrends?.length) &&
     !(twinData.aiInsights?.length) &&
     !(twinData.recommendations?.length)
   );
   
   if (isDataEmpty) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] max-w-lg mx-auto text-center">
-        <div className="w-20 h-20 bg-muted/50 rounded-full flex items-center justify-center mb-6">
-          <Database className="w-10 h-10 text-muted-foreground opacity-50" />
+      <PageTransition className="space-y-6">
+        <div className="flex flex-col items-center justify-center py-10 max-w-lg mx-auto text-center">
+          <div className="w-20 h-20 bg-muted/50 rounded-full flex items-center justify-center mb-6">
+            <Database className="w-10 h-10 text-muted-foreground opacity-50" />
+          </div>
+          <h2 className="text-2xl font-bold text-foreground">No Health Data Found</h2>
+          <p className="text-muted-foreground mt-2 mb-6">
+            Your AI Health Twin needs data to activate. Upload medical reports or enter your vitals manually to generate your personalized health replica.
+          </p>
+          <a href="/reports" className="btn-neon px-6 py-3 rounded-xl font-semibold text-white">
+            Upload Medical Report
+          </a>
         </div>
-        <h2 className="text-2xl font-bold text-foreground">No Health Data Found</h2>
-        <p className="text-muted-foreground mt-2 mb-6">
-          Your AI Health Twin needs data to activate. Upload medical reports or enter your vitals manually to generate your personalized health replica.
-        </p>
-        <a href="/reports" className="btn-neon px-6 py-3 rounded-xl font-semibold text-white">
-          Upload Medical Report
-        </a>
-      </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <ManualHealthObservationCard />
+          <BodyMetricsEntryCard bodyMetrics={null} />
+        </div>
+      </PageTransition>
     );
   }
 
