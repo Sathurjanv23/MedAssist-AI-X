@@ -130,10 +130,11 @@ public class HealthServiceImpl implements HealthService {
         if (currentValue == null) {
             return;
         }
-        String direction = "STABLE";
+        String direction = "INITIAL";
         if (previousValue != null) {
             if (currentValue > previousValue) direction = "UP";
             else if (currentValue < previousValue) direction = "DOWN";
+            else direction = "STABLE";
         }
         if (existing.getHealthTrends() == null) {
             existing.setHealthTrends(new ArrayList<>());
