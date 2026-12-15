@@ -231,6 +231,8 @@ public class AIService {
     }
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final java.util.Set<String> VALID_RISK_LEVELS =
+            java.util.Set.of("LOW", "MODERATE", "HIGH", "CRITICAL", "UNKNOWN", "UNAVAILABLE");
 
     MedicalReport.AnalysisResult parseAnalysisResult(String response) {
         if (response == null || response.isBlank()) {
@@ -256,9 +258,10 @@ public class AIService {
             JsonNode node = OBJECT_MAPPER.readTree(trimmed);
             if (node != null && node.isObject()) {
                 String summary = node.hasNonNull("summary") ? node.get("summary").asText() : "";
-                String riskLevel = node.hasNonNull("riskLevel") && !node.get("riskLevel").asText().isBlank()
+                String rawRiskLevel = node.hasNonNull("riskLevel") && !node.get("riskLevel").asText().isBlank()
                         ? node.get("riskLevel").asText().trim().toUpperCase()
                         : "UNKNOWN";
+                String riskLevel = VALID_RISK_LEVELS.contains(rawRiskLevel) ? rawRiskLevel : "UNKNOWN";
                 List<String> keyFindings = readStringList(node.get("keyFindings"));
                 List<String> recommendations = readStringList(node.get("recommendations"));
                 if (recommendations.isEmpty()) {
