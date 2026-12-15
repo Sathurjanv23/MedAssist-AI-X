@@ -55,12 +55,15 @@ public class ReportServiceImpl implements ReportService {
         // 1. Upload to S3
         String fileUrl = s3StorageService.uploadReport(userId, file);
 
+        String storageKey = s3StorageService.extractStorageKey(fileUrl, userId);
+
         // 2. Save report document with PENDING status
         MedicalReport report = MedicalReport.builder()
                 .userId(userId)
                 .fileName(java.util.UUID.randomUUID() + "_" + file.getOriginalFilename())
                 .originalFileName(file.getOriginalFilename())
                 .fileUrl(fileUrl)
+                .storageKey(storageKey)
                 .fileSize(file.getSize())
                 .fileType(file.getContentType())
                 .reportType(reportType != null ? reportType : "GENERAL")
@@ -170,8 +173,11 @@ public class ReportServiceImpl implements ReportService {
     public void deleteReport(String userId, String reportId) {
         MedicalReport report = reportRepository.findByIdAndUserId(reportId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Report", "id", reportId));
-        if (report.getFileUrl() != null && !report.getFileUrl().isBlank()) {
-            s3StorageService.deleteFile(report.getFileUrl());
+        String keyToDelete = (report.getStorageKey() != null && !report.getStorageKey().isBlank())
+                ? s3StorageService.extractStorageKey(report.getStorageKey(), userId)
+                : s3StorageService.extractStorageKey(report.getFileUrl(), userId);
+        if (keyToDelete != null && !keyToDelete.isBlank()) {
+            s3StorageService.deleteFile(keyToDelete);
         }
         reportRepository.delete(report);
     }

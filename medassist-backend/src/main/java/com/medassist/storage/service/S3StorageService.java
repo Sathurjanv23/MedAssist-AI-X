@@ -95,6 +95,30 @@ public class S3StorageService {
 
     // â”€â”€ Delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+    public String extractStorageKey(String fileUrlOrKey, String expectedUserId) {
+        if (fileUrlOrKey == null || fileUrlOrKey.isBlank()) {
+            return null;
+        }
+        String candidate = fileUrlOrKey.trim();
+        int queryIdx = candidate.indexOf('?');
+        if (queryIdx >= 0) {
+            candidate = candidate.substring(0, queryIdx);
+        }
+        if (candidate.startsWith("s3://")) {
+            int slashAfterBucket = candidate.indexOf('/', 5);
+            candidate = slashAfterBucket >= 0 ? candidate.substring(slashAfterBucket + 1) : "";
+        } else if (candidate.startsWith("http://") || candidate.startsWith("https://")) {
+            int schemeEnd = candidate.indexOf("://") + 3;
+            int pathStart = candidate.indexOf('/', schemeEnd);
+            candidate = pathStart >= 0 ? candidate.substring(pathStart + 1) : "";
+        }
+        String expectedPrefix = "reports/" + expectedUserId + "/";
+        if (!candidate.startsWith(expectedPrefix) || candidate.contains("..")) {
+            throw new FileException("Invalid storage key for user report");
+        }
+        return candidate;
+    }
+
     public void deleteFile(String key) {
         try {
             s3Client.deleteObject(DeleteObjectRequest.builder()

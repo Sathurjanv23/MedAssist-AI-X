@@ -44,6 +44,9 @@ public class MedicalReport {
     @Field("file_url")
     private String fileUrl;
 
+    @Field("storage_key")
+    private String storageKey;
+
     @Field("file_size")
     private Long fileSize;
 
