@@ -419,6 +419,7 @@ function HealthTrendsHistoryCard({ trends }) {
   const [metricFilter, setMetricFilter] = useState("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(0);
   const [nowMs] = useState(() => Date.now());
   const pageSize = 10;
@@ -488,6 +489,19 @@ function HealthTrendsHistoryCard({ trends }) {
               {r === "all" ? "All" : r.toUpperCase()}
             </button>
           ))}
+          <button
+            type="button"
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters((v) => !v)}
+            className="min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-background text-foreground"
+          >
+            {showFilters ? "Hide Filters" : "Filters"}
+            {(metricFilter !== "all" || startDate || endDate) && " •"}
+          </button>
+        </div>
+      </div>
+      {showFilters && (
+        <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-2">
           <select
             aria-label="Filter by metric"
             value={metricFilter}
@@ -495,7 +509,7 @@ function HealthTrendsHistoryCard({ trends }) {
               setMetricFilter(e.target.value);
               setPage(0);
             }}
-            className="px-2.5 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+            className="min-h-[36px] px-2.5 py-1 rounded-md text-xs bg-background border border-border text-foreground"
           >
             <option value="all">All metrics</option>
             <option value="sleep_hours">Sleep</option>
@@ -512,7 +526,7 @@ function HealthTrendsHistoryCard({ trends }) {
               setStartDate(e.target.value);
               setPage(0);
             }}
-            className="px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+            className="min-h-[36px] px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
           />
           <input
             type="date"
@@ -522,17 +536,17 @@ function HealthTrendsHistoryCard({ trends }) {
               setEndDate(e.target.value);
               setPage(0);
             }}
-            className="px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+            className="min-h-[36px] px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
           />
           <button
             type="button"
             onClick={handleResetFilters}
-            className="px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground hover:text-foreground"
+            className="min-h-[36px] px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground hover:text-foreground"
           >
             Reset
           </button>
         </div>
-      </div>
+      )}
       {isInvalidDateRange ? (
         <p role="alert" className="text-sm text-destructive mt-4">
           Start date must not be after end date.
