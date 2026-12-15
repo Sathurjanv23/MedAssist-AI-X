@@ -441,15 +441,14 @@ function HealthTrendsHistoryCard({ trends }) {
         from: computedFrom,
         to: computedTo,
         page,
-        size: pageSize + 1,
+        size: pageSize,
       }),
     enabled: !isInvalidDateRange,
     retry: 1,
   });
 
-  const rawItems = Array.isArray(serverTrends) ? serverTrends : [];
-  const hasNext = rawItems.length > pageSize;
-  const items = rawItems.slice(0, pageSize);
+  const items = Array.isArray(serverTrends) ? serverTrends : [];
+  const hasNext = items.length === pageSize;
 
   const handleResetFilters = () => {
     setRange("all");
