@@ -475,13 +475,17 @@ function HealthTrendsHistoryCard({ trends }) {
                   {(t.metric || "").replace(/_/g, " ")}
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                  {t.direction || "STABLE"}
+                  {t.direction === "INITIAL" ? "Initial" : t.direction || "STABLE"}
                 </span>
+                {t.source && (
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                    {t.source}
+                  </span>
+                )}
               </div>
               <div className="text-right">
                 <span className="font-semibold text-foreground">
-                  {t.previousValue != null ? `${t.previousValue} -> ` : ""}
-                  {t.currentValue}
+                  {t.previousValue != null ? `${t.previousValue} -> ${t.currentValue}` : `Initial: ${t.currentValue}`}
                 </span>
                 {t.recordedAt && (
                   <p className="text-[11px] text-muted-foreground">
