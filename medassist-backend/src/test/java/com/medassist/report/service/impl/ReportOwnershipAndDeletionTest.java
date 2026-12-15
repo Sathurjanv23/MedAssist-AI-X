@@ -104,6 +104,10 @@ class ReportOwnershipAndDeletionTest {
                 () -> realStorage.extractStorageKey("https://wrong-bucket.s3.amazonaws.com/reports/owner-1/rep-2.pdf", "owner-1"));
         assertThrows(FileException.class,
                 () -> realStorage.extractStorageKey("s3://wrong-bucket/reports/owner-1/rep-2.pdf", "owner-1"));
+        assertThrows(FileException.class,
+                () -> realStorage.extractStorageKey("ftp://medassist-bucket/reports/owner-1/rep-2.pdf", "owner-1"));
+        assertThrows(FileException.class,
+                () -> realStorage.extractStorageKey("https://[invalid-uri/reports/owner-1/rep-2.pdf", "owner-1"));
     }
 
     @Test
