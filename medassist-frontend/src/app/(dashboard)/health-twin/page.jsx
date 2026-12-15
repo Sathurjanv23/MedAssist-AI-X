@@ -242,7 +242,7 @@ export default function HealthTwinPage() {
         </GlowCard>
 
         <ManualHealthObservationCard />
-        <HealthTrendsHistoryCard trends={twinData?.healthTrends || []} />
+        <HealthTrendsHistoryCard trends={twinData?.trends || twinData?.healthTrends || []} />
       </div>
     </PageTransition>
   );
