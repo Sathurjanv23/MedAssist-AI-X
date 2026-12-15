@@ -128,9 +128,17 @@ public class AIService {
             IMPORTANT: Provide health information only. Do not diagnose. Recommend professional consultation.
             """.formatted(userContext, extractedText);
 
-        String response = ollamaClient.generate(prompt, medicalModel);
-
-        MedicalReport.AnalysisResult result = parseAnalysisResult(response);
+        MedicalReport.AnalysisResult result;
+        try {
+            String response = ollamaClient.generate(prompt, medicalModel);
+            result = parseAnalysisResult(response);
+        } catch (Exception e) {
+            log.warn("AI report analysis failed for model {}: {}", medicalModel, e.getClass().getSimpleName());
+            result = MedicalReport.AnalysisResult.builder()
+                    .summary("AI analysis is temporarily unavailable. Please consult a healthcare professional or try again later.")
+                    .riskLevel("UNAVAILABLE")
+                    .build();
+        }
         result.setAiModel(medicalModel);
         result.setAnalyzedAt(LocalDateTime.now());
 
