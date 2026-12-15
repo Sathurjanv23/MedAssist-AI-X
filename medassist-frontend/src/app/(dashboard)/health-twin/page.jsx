@@ -402,8 +402,7 @@ function ManualHealthObservationCard() {
 function HealthTrendsHistoryCard({ trends }) {
   const [range, setRange] = useState("all");
   const [metricFilter, setMetricFilter] = useState("all");
-
-  const nowMs = Date.now();
+  const [nowMs] = useState(() => Date.now());
   const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
   const filtered = [...trends]
     .reverse()
