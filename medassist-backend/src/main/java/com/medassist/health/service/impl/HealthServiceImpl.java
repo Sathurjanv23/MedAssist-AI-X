@@ -62,7 +62,10 @@ public class HealthServiceImpl implements HealthService {
             return;
         }
         HealthData.SleepData target = existing.getSleepData();
-        if (incoming.getAvgHoursPerNight() != null) target.setAvgHoursPerNight(incoming.getAvgHoursPerNight());
+        if (incoming.getAvgHoursPerNight() != null) {
+            recordTrend(existing, "sleep_hours", target.getAvgHoursPerNight(), incoming.getAvgHoursPerNight());
+            target.setAvgHoursPerNight(incoming.getAvgHoursPerNight());
+        }
         if (incoming.getQuality() != null) target.setQuality(incoming.getQuality());
         if (incoming.getBedtime() != null) target.setBedtime(incoming.getBedtime());
         if (incoming.getWakeTime() != null) target.setWakeTime(incoming.getWakeTime());
@@ -74,7 +77,11 @@ public class HealthServiceImpl implements HealthService {
             return;
         }
         HealthData.ActivityData target = existing.getActivityData();
-        if (incoming.getStepsPerDay() != null) target.setStepsPerDay(incoming.getStepsPerDay());
+        if (incoming.getStepsPerDay() != null) {
+            Double prev = target.getStepsPerDay() != null ? target.getStepsPerDay().doubleValue() : null;
+            recordTrend(existing, "daily_steps", prev, incoming.getStepsPerDay().doubleValue());
+            target.setStepsPerDay(incoming.getStepsPerDay());
+        }
         if (incoming.getActiveMinutesPerDay() != null) target.setActiveMinutesPerDay(incoming.getActiveMinutesPerDay());
         if (incoming.getExerciseDaysPerWeek() != null) target.setExerciseDaysPerWeek(incoming.getExerciseDaysPerWeek());
         if (incoming.getPrimaryExercise() != null) target.setPrimaryExercise(incoming.getPrimaryExercise());
@@ -91,8 +98,36 @@ public class HealthServiceImpl implements HealthService {
         if (incoming.getProteinGrams() != null) target.setProteinGrams(incoming.getProteinGrams());
         if (incoming.getCarbGrams() != null) target.setCarbGrams(incoming.getCarbGrams());
         if (incoming.getFatGrams() != null) target.setFatGrams(incoming.getFatGrams());
-        if (incoming.getWaterLitres() != null) target.setWaterLitres(incoming.getWaterLitres());
+        if (incoming.getWaterLitres() != null) {
+            recordTrend(existing, "water_litres", target.getWaterLitres(), incoming.getWaterLitres());
+            target.setWaterLitres(incoming.getWaterLitres());
+        }
         if (incoming.getAvoidFoods() != null) target.setAvoidFoods(incoming.getAvoidFoods());
+    }
+
+    private void recordTrend(HealthData existing, String metric, Double previousValue, Double currentValue) {
+        if (currentValue == null) {
+            return;
+        }
+        String direction = "STABLE";
+        if (previousValue != null) {
+            if (currentValue > previousValue) direction = "UP";
+            else if (currentValue < previousValue) direction = "DOWN";
+        }
+        if (existing.getHealthTrends() == null) {
+            existing.setHealthTrends(new ArrayList<>());
+        }
+        existing.getHealthTrends().add(HealthData.HealthTrend.builder()
+                .metric(metric)
+                .direction(direction)
+                .previousValue(previousValue)
+                .currentValue(currentValue)
+                .recordedAt(java.time.LocalDateTime.now())
+                .build());
+        if (existing.getHealthTrends().size() > 50) {
+            existing.setHealthTrends(new ArrayList<>(
+                    existing.getHealthTrends().subList(existing.getHealthTrends().size() - 50, existing.getHealthTrends().size())));
+        }
     }
 
     @Override
