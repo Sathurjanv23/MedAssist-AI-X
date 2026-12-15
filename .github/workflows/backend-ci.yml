@@ -37,4 +37,17 @@ jobs:
       - name: Build & Test with Maven
         run: |
           cd medassist-backend
-          mvn -B -ntp test -Dspring.autoconfigure.exclude=de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongoAutoConfiguration -Dspring.data.mongodb.uri=mongodb://localhost:27017/medassist_test
+          set +e
+          for attempt in 1 2 3; do
+            mvn -B -ntp test -Dspring.autoconfigure.exclude=de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongoAutoConfiguration -Dspring.data.mongodb.uri=mongodb://localhost:27017/medassist_test 2>&1 | tee maven.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if grep -qE "status code: 429|Too Many Requests" maven.log && [ "$attempt" -lt 3 ]; then
+              echo "Transient Maven Central HTTP 429 detected on attempt $attempt; retrying after $((attempt * 10))s..."
+              sleep $((attempt * 10))
+              continue
+            fi
+            exit "$status"
+          done
