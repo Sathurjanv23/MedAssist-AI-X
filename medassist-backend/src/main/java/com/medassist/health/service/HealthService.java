@@ -2,11 +2,15 @@ package com.medassist.health.service;
 
 import com.medassist.health.dto.response.HealthTwinResponse;
 import com.medassist.health.model.HealthData;
+import java.time.LocalDateTime;
+import java.util.List;
 
 public interface HealthService {
     HealthData getHealthData(String userId);
     HealthData updateHealthData(String userId, HealthData healthData);
     HealthTwinResponse getHealthTwin(String userId);
+    List<HealthTwinResponse.HealthTrendResponse> getHealthTrends(
+            String userId, String metric, LocalDateTime from, LocalDateTime to, int page, int size);
     void recalculateHealthScore(String userId);
 }
 
