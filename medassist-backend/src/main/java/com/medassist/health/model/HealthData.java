@@ -57,6 +57,9 @@ public class HealthData {
     @Field("nutrition_data")
     private NutritionData nutritionData;
 
+    @Field("body_metrics")
+    private BodyMetrics bodyMetrics;
+
     // â”€â”€ Trends â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     @Field("health_trends")
     private List<HealthTrend> healthTrends;
@@ -120,6 +123,15 @@ public class HealthData {
         private Double previousValue;
         private Double currentValue;
         private LocalDateTime recordedAt;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class BodyMetrics {
+        private Double weightKg;
+        private Double heightCm;
     }
 }
 

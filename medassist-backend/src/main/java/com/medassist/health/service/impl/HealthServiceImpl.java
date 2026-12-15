@@ -37,7 +37,7 @@ public class HealthServiceImpl implements HealthService {
     @Override
     @org.springframework.cache.annotation.CacheEvict(value = "health_score", key = "#userId")
     public HealthData updateHealthData(String userId, HealthData data) {
-        if (data == null || !hasHealthContent(data)) {
+        if (data == null || (!hasHealthContent(data) && data.getBodyMetrics() == null)) {
             throw new BadRequestException("At least one health metric must be provided");
         }
 
@@ -51,6 +51,9 @@ public class HealthServiceImpl implements HealthService {
         }
         if (data.getNutritionData() != null) {
             mergeNutritionData(existing, data.getNutritionData());
+        }
+        if (data.getBodyMetrics() != null) {
+            mergeBodyMetrics(existing, data.getBodyMetrics());
         }
         recalculateScore(existing);
         return healthDataRepository.save(existing);
@@ -103,6 +106,27 @@ public class HealthServiceImpl implements HealthService {
             target.setWaterLitres(incoming.getWaterLitres());
         }
         if (incoming.getAvoidFoods() != null) target.setAvoidFoods(incoming.getAvoidFoods());
+    }
+
+    private void mergeBodyMetrics(HealthData existing, HealthData.BodyMetrics incoming) {
+        if (incoming.getWeightKg() != null && (incoming.getWeightKg() <= 0 || incoming.getWeightKg() > 500)) {
+            throw new BadRequestException("Weight must be between 0 and 500 kg");
+        }
+        if (incoming.getHeightCm() != null && (incoming.getHeightCm() <= 0 || incoming.getHeightCm() > 300)) {
+            throw new BadRequestException("Height must be between 0 and 300 cm");
+        }
+        if (existing.getBodyMetrics() == null) {
+            existing.setBodyMetrics(HealthData.BodyMetrics.builder().build());
+        }
+        HealthData.BodyMetrics target = existing.getBodyMetrics();
+        if (incoming.getWeightKg() != null) {
+            recordTrend(existing, "weight_kg", target.getWeightKg(), incoming.getWeightKg());
+            target.setWeightKg(incoming.getWeightKg());
+        }
+        if (incoming.getHeightCm() != null) {
+            recordTrend(existing, "height_cm", target.getHeightCm(), incoming.getHeightCm());
+            target.setHeightCm(incoming.getHeightCm());
+        }
     }
 
     private void recordTrend(HealthData existing, String metric, Double previousValue, Double currentValue) {
@@ -253,6 +277,20 @@ public class HealthServiceImpl implements HealthService {
                             .build())
                     .toList();
             builder.trends(trendResponses);
+        }
+        if (hd.getBodyMetrics() != null) {
+            Double w = hd.getBodyMetrics().getWeightKg();
+            Double h = hd.getBodyMetrics().getHeightCm();
+            Double bmi = null;
+            if (w != null && h != null && w > 0 && h > 0) {
+                double hM = h / 100.0;
+                bmi = Math.round((w / (hM * hM)) * 10.0) / 10.0;
+            }
+            builder.bodyMetrics(HealthTwinResponse.BodyMetricsResponse.builder()
+                    .weightKg(w)
+                    .heightCm(h)
+                    .bmi(bmi)
+                    .build());
         }
 
         return builder.build();
