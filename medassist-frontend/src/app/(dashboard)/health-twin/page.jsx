@@ -6,6 +6,7 @@ import { Heart, Activity, Droplets, Brain, Moon, TrendingUp, TrendingDown, Targe
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { GlowCard, HealthScoreRing, RiskBadge, AIOrb, PageTransition, SectionHeader } from "@/components/common";
 import { healthApi } from "@/lib/api";
+import { cmToInches, inchesToCm, kgToLbs, lbsToKg } from "@/lib/units";
 import { useAuthStore } from "@/store/auth.store";
 
 const lifestyleIcons = {
@@ -489,6 +490,7 @@ function HealthTrendsHistoryCard({ trends }) {
 
 function BodyMetricsEntryCard({ bodyMetrics }) {
   const queryClient = useQueryClient();
+  const [unitSystem, setUnitSystem] = useState("metric");
   const [weightKg, setWeightKg] = useState("");
   const [heightCm, setHeightCm] = useState("");
   const [feedback, setFeedback] = useState({ type: "", message: "" });
@@ -513,7 +515,8 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
     setFeedback({ type: "", message: "" });
     const body = {};
     if (weightKg !== "") {
-      const w = Number(weightKg);
+      const rawW = Number(weightKg);
+      const w = unitSystem === "imperial" ? lbsToKg(rawW) : rawW;
       if (Number.isNaN(w) || w <= 0 || w > 500) {
         setFeedback({ type: "error", message: "Weight must be between 0 and 500 kg." });
         return;
@@ -521,7 +524,8 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
       body.weightKg = w;
     }
     if (heightCm !== "") {
-      const h = Number(heightCm);
+      const rawH = Number(heightCm);
+      const h = unitSystem === "imperial" ? inchesToCm(rawH) : rawH;
       if (Number.isNaN(h) || h <= 0 || h > 300) {
         setFeedback({ type: "error", message: "Height must be between 0 and 300 cm." });
         return;
@@ -537,18 +541,36 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
 
   return (
     <GlowCard delay={0.3} glowColor="cyan" className="lg:col-span-3">
-      <SectionHeader
-        title="Body Metrics & BMI"
-        subtitle={
-          bodyMetrics?.bmi != null
-            ? `Current BMI: ${bodyMetrics.bmi}`
-            : "Enter both weight and height to calculate BMI"
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionHeader
+          title="Body Metrics & BMI"
+          subtitle={
+            bodyMetrics?.bmi != null
+              ? `Current BMI: ${bodyMetrics.bmi}`
+              : "Enter both weight and height to calculate BMI"
+          }
+        />
+        <div className="flex items-center gap-1.5">
+          {["metric", "imperial"].map((u) => (
+            <button
+              key={u}
+              type="button"
+              onClick={() => setUnitSystem(u)}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
+                unitSystem === u
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background text-muted-foreground border-border"
+              }`}
+            >
+              {u === "metric" ? "kg / cm" : "lbs / in"}
+            </button>
+          ))}
+        </div>
+      </div>
       <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div>
           <label htmlFor="obs-weight" className="block text-xs font-medium text-muted-foreground mb-1">
-            Weight (kg)
+            Weight ({unitSystem === "metric" ? "kg" : "lbs"})
           </label>
           <input
             id="obs-weight"
@@ -556,13 +578,19 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
             step="0.1"
             value={weightKg}
             onChange={(e) => setWeightKg(e.target.value)}
-            placeholder={bodyMetrics?.weightKg != null ? String(bodyMetrics.weightKg) : "e.g. 70.5"}
+            placeholder={
+              bodyMetrics?.weightKg != null
+                ? String(unitSystem === "metric" ? bodyMetrics.weightKg : kgToLbs(bodyMetrics.weightKg))
+                : unitSystem === "metric"
+                ? "e.g. 70.5"
+                : "e.g. 155"
+            }
             className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
           />
         </div>
         <div>
           <label htmlFor="obs-height" className="block text-xs font-medium text-muted-foreground mb-1">
-            Height (cm)
+            Height ({unitSystem === "metric" ? "cm" : "in"})
           </label>
           <input
             id="obs-height"
@@ -570,7 +598,13 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
             step="0.1"
             value={heightCm}
             onChange={(e) => setHeightCm(e.target.value)}
-            placeholder={bodyMetrics?.heightCm != null ? String(bodyMetrics.heightCm) : "e.g. 175"}
+            placeholder={
+              bodyMetrics?.heightCm != null
+                ? String(unitSystem === "metric" ? bodyMetrics.heightCm : cmToInches(bodyMetrics.heightCm))
+                : unitSystem === "metric"
+                ? "e.g. 175"
+                : "e.g. 69"
+            }
             className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
           />
         </div>
