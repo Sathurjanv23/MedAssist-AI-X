@@ -43,6 +43,20 @@ public class HealthController {
         return ResponseEntity.ok(ApiResponse.success(twin));
     }
 
+    @GetMapping("/trends")
+    @Operation(summary = "Get paginated and filtered health measurement trends")
+    public ResponseEntity<ApiResponse<java.util.List<HealthTwinResponse.HealthTrendResponse>>> getHealthTrends(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestParam(required = false) String metric,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime from,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        UserResponse user = userService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(ApiResponse.success(
+                healthService.getHealthTrends(user.getId(), metric, from, to, page, size)));
+    }
+
     @PutMapping
     @Operation(summary = "Update health data (sleep, activity, nutrition)")
     public ResponseEntity<ApiResponse<HealthData>> updateHealthData(
