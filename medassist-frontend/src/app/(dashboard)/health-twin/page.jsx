@@ -480,7 +480,7 @@ function HealthTrendsHistoryCard({ trends }) {
                 setEndDate("");
                 setPage(0);
               }}
-              className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium border ${
+              className={`min-h-[44px] px-3 py-2 rounded-md text-xs font-medium border ${
                 range === r && !startDate && !endDate
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-background text-muted-foreground border-border"
@@ -510,7 +510,7 @@ function HealthTrendsHistoryCard({ trends }) {
               setMetricFilter(e.target.value);
               setPage(0);
             }}
-            className="min-h-[36px] px-2.5 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+            className="min-h-[44px] px-2.5 py-2 rounded-md text-xs bg-background border border-border text-foreground"
           >
             <option value="all">All metrics</option>
             <option value="sleep_hours">Sleep</option>
@@ -527,7 +527,7 @@ function HealthTrendsHistoryCard({ trends }) {
               setStartDate(e.target.value);
               setPage(0);
             }}
-            className="min-h-[36px] px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+            className="min-h-[44px] px-2.5 py-2 rounded-md text-xs bg-background border border-border text-foreground"
           />
           <input
             type="date"
@@ -537,12 +537,12 @@ function HealthTrendsHistoryCard({ trends }) {
               setEndDate(e.target.value);
               setPage(0);
             }}
-            className="min-h-[36px] px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+            className="min-h-[44px] px-2.5 py-2 rounded-md text-xs bg-background border border-border text-foreground"
           />
           <button
             type="button"
             onClick={handleResetFilters}
-            className="min-h-[36px] px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground hover:text-foreground"
+            className="min-h-[44px] px-3 py-2 rounded-md text-xs font-medium border border-border text-muted-foreground hover:text-foreground"
           >
             Reset
           </button>
@@ -633,7 +633,7 @@ function HealthTrendsHistoryCard({ trends }) {
               aria-label="Previous page of measurement history"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="min-h-[36px] px-3 py-1.5 rounded-md border border-border disabled:opacity-40"
+              className="min-h-[44px] px-3 py-2 rounded-md border border-border disabled:opacity-40"
             >
               Previous
             </button>
@@ -646,7 +646,7 @@ function HealthTrendsHistoryCard({ trends }) {
               aria-label="Next page of measurement history"
               disabled={!hasNext}
               onClick={() => setPage((p) => p + 1)}
-              className="min-h-[36px] px-3 py-1.5 rounded-md border border-border disabled:opacity-40"
+              className="min-h-[44px] px-3 py-2 rounded-md border border-border disabled:opacity-40"
             >
               Next
             </button>
