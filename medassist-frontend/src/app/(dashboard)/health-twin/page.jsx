@@ -334,13 +334,14 @@ function ManualHealthObservationCard() {
           <input
             id="obs-sleep"
             type="number"
+            inputMode="decimal"
             step="0.5"
             min="0"
             max="24"
             value={avgHoursPerNight}
             onChange={(e) => setAvgHoursPerNight(e.target.value)}
             placeholder="e.g. 7.5"
-            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
           />
         </div>
         <div>
@@ -350,11 +351,12 @@ function ManualHealthObservationCard() {
           <input
             id="obs-steps"
             type="number"
+            inputMode="numeric"
             min="0"
             value={stepsPerDay}
             onChange={(e) => setStepsPerDay(e.target.value)}
             placeholder="e.g. 8500"
-            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
           />
         </div>
         <div>
@@ -364,11 +366,12 @@ function ManualHealthObservationCard() {
           <input
             id="obs-calories"
             type="number"
+            inputMode="numeric"
             min="0"
             value={dailyCalories}
             onChange={(e) => setDailyCalories(e.target.value)}
             placeholder="e.g. 2100"
-            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
           />
         </div>
         <div>
@@ -378,12 +381,13 @@ function ManualHealthObservationCard() {
           <input
             id="obs-water"
             type="number"
+            inputMode="decimal"
             step="0.1"
             min="0"
             value={waterLitres}
             onChange={(e) => setWaterLitres(e.target.value)}
             placeholder="e.g. 2.5"
-            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
           />
         </div>
         <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-3">
@@ -770,6 +774,7 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
           <input
             id="obs-weight"
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={weightKg}
             onChange={(e) => {
@@ -793,6 +798,7 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
           <input
             id="obs-height"
             type="number"
+            inputMode="decimal"
             step="0.1"
             value={heightCm}
             onChange={(e) => {
