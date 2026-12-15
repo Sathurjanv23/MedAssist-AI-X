@@ -132,6 +132,9 @@ public class AIService {
         try {
             String response = ollamaClient.generate(prompt, medicalModel);
             result = parseAnalysisResult(response);
+            if (result.getSummary() != null) {
+                result.setSummary(safetyGuard.processResponse(result.getSummary()));
+            }
         } catch (Exception e) {
             log.warn("AI report analysis failed for model {}: {}", medicalModel, e.getClass().getSimpleName());
             result = MedicalReport.AnalysisResult.builder()
