@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart, Activity, Droplets, Brain, Moon, TrendingUp, TrendingDown, Target, Shield, Apple, Dumbbell, Loader2, Database } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { GlowCard, HealthScoreRing, RiskBadge, AIOrb, PageTransition, SectionHeader } from "@/components/common";
@@ -239,6 +240,8 @@ export default function HealthTwinPage() {
             )}
           </div>
         </GlowCard>
+
+        <ManualHealthObservationCard />
       </div>
     </PageTransition>
   );
@@ -258,5 +261,138 @@ function WellnessDimensionCard({ data, delay }) {
         <motion.div initial={{ width: 0 }} animate={{ width: `${data.score}%` }} transition={{ duration: 1, delay: delay + 0.3 }} className="h-full rounded-full" style={{ background: data.color }} />
       </div>
     </motion.div>
+  );
+}
+
+function ManualHealthObservationCard() {
+  const queryClient = useQueryClient();
+  const [avgHoursPerNight, setAvgHoursPerNight] = useState("");
+  const [stepsPerDay, setStepsPerDay] = useState("");
+  const [dailyCalories, setDailyCalories] = useState("");
+  const [waterLitres, setWaterLitres] = useState("");
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
+
+  const mutation = useMutation({
+    mutationFn: (payload) => healthApi.updateHealthData(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["health-twin"] });
+      queryClient.invalidateQueries({ queryKey: ["health-data"] });
+      setFeedback({ type: "success", message: "Health observations updated." });
+    },
+    onError: (err) => {
+      const msg = err?.response?.data?.message || "Failed to update health observations.";
+      setFeedback({ type: "error", message: msg });
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setFeedback({ type: "", message: "" });
+
+    const payload = {};
+    if (avgHoursPerNight !== "") {
+      payload.sleepData = { avgHoursPerNight: Number(avgHoursPerNight) };
+    }
+    if (stepsPerDay !== "") {
+      payload.activityData = { stepsPerDay: Number(stepsPerDay) };
+    }
+    if (dailyCalories !== "" || waterLitres !== "") {
+      payload.nutritionData = {};
+      if (dailyCalories !== "") payload.nutritionData.dailyCalories = Number(dailyCalories);
+      if (waterLitres !== "") payload.nutritionData.waterLitres = Number(waterLitres);
+    }
+
+    if (Object.keys(payload).length === 0) {
+      setFeedback({ type: "error", message: "Enter at least one health observation." });
+      return;
+    }
+
+    mutation.mutate(payload);
+  };
+
+  return (
+    <GlowCard delay={0.28} glowColor="emerald" className="lg:col-span-3">
+      <SectionHeader title="Log Health Observations" subtitle="Manual sleep, activity, and nutrition entry" />
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+        <div>
+          <label htmlFor="obs-sleep" className="block text-xs font-medium text-muted-foreground mb-1">
+            Sleep (hours/night)
+          </label>
+          <input
+            id="obs-sleep"
+            type="number"
+            step="0.5"
+            min="0"
+            max="24"
+            value={avgHoursPerNight}
+            onChange={(e) => setAvgHoursPerNight(e.target.value)}
+            placeholder="e.g. 7.5"
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+          />
+        </div>
+        <div>
+          <label htmlFor="obs-steps" className="block text-xs font-medium text-muted-foreground mb-1">
+            Daily Steps
+          </label>
+          <input
+            id="obs-steps"
+            type="number"
+            min="0"
+            value={stepsPerDay}
+            onChange={(e) => setStepsPerDay(e.target.value)}
+            placeholder="e.g. 8500"
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+          />
+        </div>
+        <div>
+          <label htmlFor="obs-calories" className="block text-xs font-medium text-muted-foreground mb-1">
+            Daily Calories (kcal)
+          </label>
+          <input
+            id="obs-calories"
+            type="number"
+            min="0"
+            value={dailyCalories}
+            onChange={(e) => setDailyCalories(e.target.value)}
+            placeholder="e.g. 2100"
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+          />
+        </div>
+        <div>
+          <label htmlFor="obs-water" className="block text-xs font-medium text-muted-foreground mb-1">
+            Water Intake (litres)
+          </label>
+          <input
+            id="obs-water"
+            type="number"
+            step="0.1"
+            min="0"
+            value={waterLitres}
+            onChange={(e) => setWaterLitres(e.target.value)}
+            placeholder="e.g. 2.5"
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground"
+          />
+        </div>
+        <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+          >
+            {mutation.isPending ? "Saving..." : "Save Observations"}
+          </button>
+          {feedback.message && (
+            <span
+              role="status"
+              className={`text-xs font-medium ${
+                feedback.type === "error" ? "text-destructive" : "text-emerald-500"
+              }`}
+            >
+              {feedback.message}
+            </span>
+          )}
+        </div>
+      </form>
+    </GlowCard>
   );
 }
