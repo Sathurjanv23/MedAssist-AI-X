@@ -242,6 +242,19 @@ public class HealthServiceImpl implements HealthService {
                     .build());
         }
 
+        if (hd.getHealthTrends() != null) {
+            List<HealthTwinResponse.HealthTrendResponse> trendResponses = hd.getHealthTrends().stream()
+                    .map(t -> HealthTwinResponse.HealthTrendResponse.builder()
+                            .metric(t.getMetric())
+                            .direction(t.getDirection())
+                            .previousValue(t.getPreviousValue())
+                            .currentValue(t.getCurrentValue())
+                            .recordedAt(t.getRecordedAt())
+                            .build())
+                    .toList();
+            builder.trends(trendResponses);
+        }
+
         return builder.build();
     }
 
