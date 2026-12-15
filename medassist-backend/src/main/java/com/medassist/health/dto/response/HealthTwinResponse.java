@@ -32,6 +32,7 @@ public class HealthTwinResponse {
     private List<String> aiInsights;
     private List<String> recommendations;
     private List<HealthTrendResponse> trends;
+    private BodyMetricsResponse bodyMetrics;
 
     private LocalDateTime updatedAt;
 
@@ -80,6 +81,16 @@ public class HealthTwinResponse {
         private Double previousValue;
         private Double currentValue;
         private LocalDateTime recordedAt;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class BodyMetricsResponse {
+        private Double weightKg;
+        private Double heightCm;
+        private Double bmi;
     }
 }
 
