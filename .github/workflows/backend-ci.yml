@@ -37,4 +37,12 @@ jobs:
       - name: Build & Test with Maven
         run: |
           cd medassist-backend
-          mvn -B -ntp test -Dspring.autoconfigure.exclude=de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongoAutoConfiguration -Dspring.data.mongodb.uri=mongodb://localhost:27017/medassist_test
+          for attempt in 1 2 3; do
+            if mvn -B -ntp test -Dspring.autoconfigure.exclude=de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongoAutoConfiguration -Dspring.data.mongodb.uri=mongodb://localhost:27017/medassist_test; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 10))
+            fi
+          done
+          exit 1
