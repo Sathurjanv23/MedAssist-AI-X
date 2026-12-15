@@ -289,6 +289,7 @@ function ManualHealthObservationCard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["health-twin"] });
       queryClient.invalidateQueries({ queryKey: ["health-data"] });
+      queryClient.invalidateQueries({ queryKey: ["health-trends"] });
       setFeedback({ type: "success", message: "Health observations updated." });
     },
     onError: (err) => {
@@ -412,21 +413,47 @@ function ManualHealthObservationCard() {
 function HealthTrendsHistoryCard({ trends }) {
   const [range, setRange] = useState("all");
   const [metricFilter, setMetricFilter] = useState("all");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [page, setPage] = useState(0);
   const [nowMs] = useState(() => Date.now());
+  const pageSize = 10;
+
   const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
-  const filtered = [...trends]
-    .reverse()
-    .filter((t) => {
-      if (metricFilter !== "all" && t.metric !== metricFilter) return false;
-      if (rangeDays != null && t.recordedAt) {
-        const ts = new Date(t.recordedAt).getTime();
-        if (!Number.isNaN(ts) && nowMs - ts > rangeDays * 24 * 60 * 60 * 1000) {
-          return false;
-        }
-      }
-      return true;
-    })
-    .slice(0, 15);
+  const computedFrom = startDate
+    ? `${startDate}T00:00:00`
+    : rangeDays != null
+    ? new Date(nowMs - rangeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 19)
+    : undefined;
+  const computedTo = endDate ? `${endDate}T23:59:59` : undefined;
+
+  const {
+    data: serverTrends,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["health-trends", metricFilter, computedFrom || "", computedTo || "", page, pageSize],
+    queryFn: () =>
+      healthApi.getHealthTrends({
+        metric: metricFilter,
+        from: computedFrom,
+        to: computedTo,
+        page,
+        size: pageSize,
+      }),
+    retry: 1,
+  });
+
+  const items = Array.isArray(serverTrends) ? serverTrends : trends || [];
+
+  const handleResetFilters = () => {
+    setRange("all");
+    setMetricFilter("all");
+    setStartDate("");
+    setEndDate("");
+    setPage(0);
+  };
 
   return (
     <GlowCard delay={0.32} glowColor="indigo" className="lg:col-span-3">
@@ -437,9 +464,14 @@ function HealthTrendsHistoryCard({ trends }) {
             <button
               key={r}
               type="button"
-              onClick={() => setRange(r)}
+              onClick={() => {
+                setRange(r);
+                setStartDate("");
+                setEndDate("");
+                setPage(0);
+              }}
               className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
-                range === r
+                range === r && !startDate && !endDate
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-background text-muted-foreground border-border"
               }`}
@@ -450,7 +482,10 @@ function HealthTrendsHistoryCard({ trends }) {
           <select
             aria-label="Filter by metric"
             value={metricFilter}
-            onChange={(e) => setMetricFilter(e.target.value)}
+            onChange={(e) => {
+              setMetricFilter(e.target.value);
+              setPage(0);
+            }}
             className="px-2.5 py-1 rounded-md text-xs bg-background border border-border text-foreground"
           >
             <option value="all">All metrics</option>
@@ -460,42 +495,106 @@ function HealthTrendsHistoryCard({ trends }) {
             <option value="weight_kg">Weight</option>
             <option value="height_cm">Height</option>
           </select>
+          <input
+            type="date"
+            aria-label="Start date"
+            value={startDate}
+            onChange={(e) => {
+              setStartDate(e.target.value);
+              setPage(0);
+            }}
+            className="px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+          />
+          <input
+            type="date"
+            aria-label="End date"
+            value={endDate}
+            onChange={(e) => {
+              setEndDate(e.target.value);
+              setPage(0);
+            }}
+            className="px-2 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+          />
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground hover:text-foreground"
+          >
+            Reset
+          </button>
         </div>
       </div>
-      {filtered.length === 0 ? (
+      {isLoading ? (
+        <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>Loading measurement history...</span>
+        </div>
+      ) : isError ? (
+        <div className="mt-4 flex items-center justify-between gap-3 text-sm text-destructive">
+          <span>Failed to load measurement history.</span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="px-3 py-1 rounded-md border border-border text-xs font-medium text-foreground"
+          >
+            Retry
+          </button>
+        </div>
+      ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground mt-4">
           No measurement history matches the selected filter.
         </p>
       ) : (
-        <div className="mt-4 divide-y divide-border">
-          {filtered.map((t, idx) => (
-            <div key={`${t.metric}-${t.recordedAt || idx}`} className="py-2.5 flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-foreground capitalize">
-                  {(t.metric || "").replace(/_/g, " ")}
-                </span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                  {t.direction === "INITIAL" ? "Initial" : t.direction || "STABLE"}
-                </span>
-                {t.source && (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                    {t.source}
+        <>
+          <div className="mt-4 divide-y divide-border">
+            {items.map((t, idx) => (
+              <div key={`${t.metric}-${t.recordedAt || idx}`} className="py-2.5 flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-foreground capitalize">
+                    {(t.metric || "").replace(/_/g, " ")}
                   </span>
-                )}
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                    {t.direction === "INITIAL" ? "Initial" : t.direction || "STABLE"}
+                  </span>
+                  {t.source && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                      {t.source}
+                    </span>
+                  )}
+                </div>
+                <div className="text-right">
+                  <span className="font-semibold text-foreground">
+                    {t.previousValue != null ? `${t.previousValue} -> ${t.currentValue}` : `Initial: ${t.currentValue}`}
+                  </span>
+                  {t.recordedAt && (
+                    <p className="text-[11px] text-muted-foreground">
+                      {new Date(t.recordedAt).toLocaleString()}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="text-right">
-                <span className="font-semibold text-foreground">
-                  {t.previousValue != null ? `${t.previousValue} -> ${t.currentValue}` : `Initial: ${t.currentValue}`}
-                </span>
-                {t.recordedAt && (
-                  <p className="text-[11px] text-muted-foreground">
-                    {new Date(t.recordedAt).toLocaleString()}
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+            <button
+              type="button"
+              disabled={page === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              className="px-3 py-1 rounded-md border border-border disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span>Page {page + 1}</span>
+            <button
+              type="button"
+              disabled={items.length < pageSize}
+              onClick={() => setPage((p) => p + 1)}
+              className="px-3 py-1 rounded-md border border-border disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </>
       )}
     </GlowCard>
   );
@@ -544,6 +643,7 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["health-twin"] });
       queryClient.invalidateQueries({ queryKey: ["health-data"] });
+      queryClient.invalidateQueries({ queryKey: ["health-trends"] });
       setFeedback({ type: "success", message: "Body metrics saved." });
     },
     onError: (err) => {
