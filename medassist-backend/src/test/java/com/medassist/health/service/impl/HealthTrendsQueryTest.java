@@ -70,5 +70,9 @@ class HealthTrendsQueryTest {
                 service.getHealthTrends("u1", "sleep_hours", t1, t3, 1, 1);
         assertEquals(1, page2.size());
         assertEquals(7.0, page2.get(0).getCurrentValue());
+
+        List<HealthTwinResponse.HealthTrendResponse> overflowPage =
+                service.getHealthTrends("u1", "sleep_hours", t1, t3, Integer.MAX_VALUE, 20);
+        assertEquals(0, overflowPage.size());
     }
 }
