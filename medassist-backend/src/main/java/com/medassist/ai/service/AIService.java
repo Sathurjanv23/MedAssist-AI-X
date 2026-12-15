@@ -274,12 +274,14 @@ public class AIService {
                 if (doctorQuestions.isEmpty()) {
                     doctorQuestions = List.of("Please review these results with your doctor.");
                 }
+                List<MedicalReport.LabValue> labValues = readLabValues(node.get("labValues"));
                 return MedicalReport.AnalysisResult.builder()
                         .summary(summary.isBlank() ? "Analysis completed; review findings with your doctor." : summary)
                         .keyFindings(keyFindings)
                         .riskLevel(riskLevel)
                         .recommendations(recommendations)
                         .doctorQuestions(doctorQuestions)
+                        .labValues(labValues)
                         .build();
             }
         } catch (Exception e) {
@@ -306,6 +308,31 @@ public class AIService {
             }
         }
         return items;
+    }
+
+    private List<MedicalReport.LabValue> readLabValues(JsonNode arrayNode) {
+        if (arrayNode == null || !arrayNode.isArray()) {
+            return List.of();
+        }
+        List<MedicalReport.LabValue> values = new ArrayList<>();
+        for (JsonNode item : arrayNode) {
+            if (item == null || !item.isObject()) {
+                continue;
+            }
+            String name = item.hasNonNull("name") ? item.get("name").asText().trim() : "";
+            String value = item.hasNonNull("value") ? item.get("value").asText().trim() : "";
+            if (name.isBlank() || value.isBlank()) {
+                continue;
+            }
+            values.add(MedicalReport.LabValue.builder()
+                    .name(name)
+                    .value(value)
+                    .unit(item.hasNonNull("unit") ? item.get("unit").asText().trim() : "")
+                    .referenceRange(item.hasNonNull("referenceRange") ? item.get("referenceRange").asText().trim() : "")
+                    .status(item.hasNonNull("status") ? item.get("status").asText().trim().toUpperCase() : "UNKNOWN")
+                    .build());
+        }
+        return values;
     }
 }
 
