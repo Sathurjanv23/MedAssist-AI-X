@@ -35,6 +35,7 @@ public class HealthServiceImpl implements HealthService {
     }
 
     @Override
+    @org.springframework.cache.annotation.CacheEvict(value = "health_score", key = "#userId")
     public HealthData updateHealthData(String userId, HealthData data) {
         if (data == null || !hasHealthContent(data)) {
             throw new BadRequestException("At least one health metric must be provided");
@@ -42,9 +43,15 @@ public class HealthServiceImpl implements HealthService {
 
         HealthData existing = healthDataRepository.findByUserId(userId)
                 .orElseGet(() -> HealthData.builder().userId(userId).build());
-        existing.setSleepData(data.getSleepData());
-        existing.setActivityData(data.getActivityData());
-        existing.setNutritionData(data.getNutritionData());
+        if (data.getSleepData() != null) {
+            existing.setSleepData(data.getSleepData());
+        }
+        if (data.getActivityData() != null) {
+            existing.setActivityData(data.getActivityData());
+        }
+        if (data.getNutritionData() != null) {
+            existing.setNutritionData(data.getNutritionData());
+        }
         recalculateScore(existing);
         return healthDataRepository.save(existing);
     }
