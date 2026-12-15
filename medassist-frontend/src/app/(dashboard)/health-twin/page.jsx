@@ -400,17 +400,66 @@ function ManualHealthObservationCard() {
 }
 
 function HealthTrendsHistoryCard({ trends }) {
-  const recent = [...trends].reverse().slice(0, 10);
+  const [range, setRange] = useState("all");
+  const [metricFilter, setMetricFilter] = useState("all");
+
+  const nowMs = Date.now();
+  const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
+  const filtered = [...trends]
+    .reverse()
+    .filter((t) => {
+      if (metricFilter !== "all" && t.metric !== metricFilter) return false;
+      if (rangeDays != null && t.recordedAt) {
+        const ts = new Date(t.recordedAt).getTime();
+        if (!Number.isNaN(ts) && nowMs - ts > rangeDays * 24 * 60 * 60 * 1000) {
+          return false;
+        }
+      }
+      return true;
+    })
+    .slice(0, 15);
+
   return (
     <GlowCard delay={0.32} glowColor="indigo" className="lg:col-span-3">
-      <SectionHeader title="Measurement History" subtitle="Recent recorded health observation changes" />
-      {recent.length === 0 ? (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionHeader title="Measurement History" subtitle="Recent recorded health observation changes" />
+        <div className="flex flex-wrap items-center gap-2">
+          {["7d", "30d", "90d", "all"].map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setRange(r)}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
+                range === r
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background text-muted-foreground border-border"
+              }`}
+            >
+              {r === "all" ? "All" : r.toUpperCase()}
+            </button>
+          ))}
+          <select
+            aria-label="Filter by metric"
+            value={metricFilter}
+            onChange={(e) => setMetricFilter(e.target.value)}
+            className="px-2.5 py-1 rounded-md text-xs bg-background border border-border text-foreground"
+          >
+            <option value="all">All metrics</option>
+            <option value="sleep_hours">Sleep</option>
+            <option value="daily_steps">Steps</option>
+            <option value="water_litres">Water</option>
+            <option value="weight_kg">Weight</option>
+            <option value="height_cm">Height</option>
+          </select>
+        </div>
+      </div>
+      {filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground mt-4">
-          No measurement history recorded yet. Log an observation above to start tracking trends.
+          No measurement history matches the selected filter.
         </p>
       ) : (
         <div className="mt-4 divide-y divide-border">
-          {recent.map((t, idx) => (
+          {filtered.map((t, idx) => (
             <div key={`${t.metric}-${t.recordedAt || idx}`} className="py-2.5 flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
                 <span className="font-medium text-foreground capitalize">
