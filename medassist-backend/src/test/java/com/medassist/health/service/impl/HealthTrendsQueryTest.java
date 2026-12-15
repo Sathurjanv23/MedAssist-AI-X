@@ -74,5 +74,8 @@ class HealthTrendsQueryTest {
         List<HealthTwinResponse.HealthTrendResponse> overflowPage =
                 service.getHealthTrends("u1", "sleep_hours", t1, t3, Integer.MAX_VALUE, 20);
         assertEquals(0, overflowPage.size());
+
+        assertEquals(2L, service.countHealthTrends("u1", "sleep_hours", t1, t3));
+        assertEquals(3L, service.countHealthTrends("u1", null, null, null));
     }
 }

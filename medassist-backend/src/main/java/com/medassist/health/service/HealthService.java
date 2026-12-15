@@ -11,6 +11,7 @@ public interface HealthService {
     HealthTwinResponse getHealthTwin(String userId);
     List<HealthTwinResponse.HealthTrendResponse> getHealthTrends(
             String userId, String metric, LocalDateTime from, LocalDateTime to, int page, int size);
+    long countHealthTrends(String userId, String metric, LocalDateTime from, LocalDateTime to);
     void recalculateHealthScore(String userId);
 }
 
