@@ -105,4 +105,18 @@ class ReportOwnershipAndDeletionTest {
         assertThrows(FileException.class,
                 () -> realStorage.extractStorageKey("s3://wrong-bucket/reports/owner-1/rep-2.pdf", "owner-1"));
     }
+
+    @Test
+    void deleteReport_whenStorageReferenceMissing_preservesReportRecord() {
+        MedicalReport report = MedicalReport.builder()
+                .id("rep-missing")
+                .userId("owner-1")
+                .status("COMPLETED")
+                .build();
+        when(repo.findByIdAndUserId("rep-missing", "owner-1")).thenReturn(Optional.of(report));
+
+        assertThrows(FileException.class, () -> service.deleteReport("owner-1", "rep-missing"));
+        verify(s3Client, never()).deleteObject(any(DeleteObjectRequest.class));
+        verify(repo, never()).delete(report);
+    }
 }
