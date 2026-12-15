@@ -492,8 +492,9 @@ function HealthTrendsHistoryCard({ trends }) {
           <button
             type="button"
             aria-expanded={showFilters}
+            aria-controls="history-advanced-filters"
             onClick={() => setShowFilters((v) => !v)}
-            className="min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-background text-foreground"
+            className="min-h-[44px] px-3 py-2 rounded-md text-xs font-medium border border-border bg-background text-foreground"
           >
             {showFilters ? "Hide Filters" : "Filters"}
             {(metricFilter !== "all" || startDate || endDate) && " •"}
@@ -501,7 +502,7 @@ function HealthTrendsHistoryCard({ trends }) {
         </div>
       </div>
       {showFilters && (
-        <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-2">
+        <div id="history-advanced-filters" className="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-2">
           <select
             aria-label="Filter by metric"
             value={metricFilter}
