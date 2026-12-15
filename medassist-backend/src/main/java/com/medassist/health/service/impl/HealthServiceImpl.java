@@ -44,16 +44,55 @@ public class HealthServiceImpl implements HealthService {
         HealthData existing = healthDataRepository.findByUserId(userId)
                 .orElseGet(() -> HealthData.builder().userId(userId).build());
         if (data.getSleepData() != null) {
-            existing.setSleepData(data.getSleepData());
+            mergeSleepData(existing, data.getSleepData());
         }
         if (data.getActivityData() != null) {
-            existing.setActivityData(data.getActivityData());
+            mergeActivityData(existing, data.getActivityData());
         }
         if (data.getNutritionData() != null) {
-            existing.setNutritionData(data.getNutritionData());
+            mergeNutritionData(existing, data.getNutritionData());
         }
         recalculateScore(existing);
         return healthDataRepository.save(existing);
+    }
+
+    private void mergeSleepData(HealthData existing, HealthData.SleepData incoming) {
+        if (existing.getSleepData() == null) {
+            existing.setSleepData(incoming);
+            return;
+        }
+        HealthData.SleepData target = existing.getSleepData();
+        if (incoming.getAvgHoursPerNight() != null) target.setAvgHoursPerNight(incoming.getAvgHoursPerNight());
+        if (incoming.getQuality() != null) target.setQuality(incoming.getQuality());
+        if (incoming.getBedtime() != null) target.setBedtime(incoming.getBedtime());
+        if (incoming.getWakeTime() != null) target.setWakeTime(incoming.getWakeTime());
+    }
+
+    private void mergeActivityData(HealthData existing, HealthData.ActivityData incoming) {
+        if (existing.getActivityData() == null) {
+            existing.setActivityData(incoming);
+            return;
+        }
+        HealthData.ActivityData target = existing.getActivityData();
+        if (incoming.getStepsPerDay() != null) target.setStepsPerDay(incoming.getStepsPerDay());
+        if (incoming.getActiveMinutesPerDay() != null) target.setActiveMinutesPerDay(incoming.getActiveMinutesPerDay());
+        if (incoming.getExerciseDaysPerWeek() != null) target.setExerciseDaysPerWeek(incoming.getExerciseDaysPerWeek());
+        if (incoming.getPrimaryExercise() != null) target.setPrimaryExercise(incoming.getPrimaryExercise());
+        if (incoming.getCaloriesBurnedPerDay() != null) target.setCaloriesBurnedPerDay(incoming.getCaloriesBurnedPerDay());
+    }
+
+    private void mergeNutritionData(HealthData existing, HealthData.NutritionData incoming) {
+        if (existing.getNutritionData() == null) {
+            existing.setNutritionData(incoming);
+            return;
+        }
+        HealthData.NutritionData target = existing.getNutritionData();
+        if (incoming.getDailyCalories() != null) target.setDailyCalories(incoming.getDailyCalories());
+        if (incoming.getProteinGrams() != null) target.setProteinGrams(incoming.getProteinGrams());
+        if (incoming.getCarbGrams() != null) target.setCarbGrams(incoming.getCarbGrams());
+        if (incoming.getFatGrams() != null) target.setFatGrams(incoming.getFatGrams());
+        if (incoming.getWaterLitres() != null) target.setWaterLitres(incoming.getWaterLitres());
+        if (incoming.getAvoidFoods() != null) target.setAvoidFoods(incoming.getAvoidFoods());
     }
 
     @Override
