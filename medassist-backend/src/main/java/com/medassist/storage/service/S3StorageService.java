@@ -8,6 +8,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
@@ -95,15 +96,53 @@ public class S3StorageService {
 
     // â”€â”€ Delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+    public String extractStorageKey(String fileUrlOrKey, String expectedUserId) {
+        if (fileUrlOrKey == null || fileUrlOrKey.isBlank()) {
+            return null;
+        }
+        String candidate = fileUrlOrKey.trim();
+        int queryIdx = candidate.indexOf('?');
+        if (queryIdx >= 0) {
+            candidate = candidate.substring(0, queryIdx);
+        }
+        if (candidate.startsWith("s3://")) {
+            int slashAfterBucket = candidate.indexOf('/', 5);
+            String uriBucket = slashAfterBucket >= 0 ? candidate.substring(5, slashAfterBucket) : candidate.substring(5);
+            if (bucketName != null && !bucketName.isBlank() && !bucketName.equals(uriBucket)) {
+                throw new FileException("Storage bucket mismatch");
+            }
+            candidate = slashAfterBucket >= 0 ? candidate.substring(slashAfterBucket + 1) : "";
+        } else if (candidate.startsWith("http://") || candidate.startsWith("https://")) {
+            int schemeEnd = candidate.indexOf("://") + 3;
+            int pathStart = candidate.indexOf('/', schemeEnd);
+            String host = pathStart >= 0 ? candidate.substring(schemeEnd, pathStart) : candidate.substring(schemeEnd);
+            String path = pathStart >= 0 ? candidate.substring(pathStart + 1) : "";
+            if (bucketName != null && !bucketName.isBlank()
+                    && !host.startsWith(bucketName + ".")
+                    && !path.startsWith(bucketName + "/")) {
+                throw new FileException("Storage bucket mismatch");
+            }
+            candidate = path.startsWith(bucketName + "/") ? path.substring(bucketName.length() + 1) : path;
+        }
+        String expectedPrefix = "reports/" + expectedUserId + "/";
+        if (!candidate.startsWith(expectedPrefix) || candidate.contains("..")) {
+            throw new FileException("Invalid storage key for user report");
+        }
+        return candidate;
+    }
+
     public void deleteFile(String key) {
+        if (key == null || key.isBlank()) {
+            throw new FileException("Storage key is missing");
+        }
         try {
             s3Client.deleteObject(DeleteObjectRequest.builder()
                     .bucket(bucketName)
                     .key(key)
                     .build());
-            log.info("Deleted file from S3: {}", key);
-        } catch (S3Exception e) {
-            log.error("Failed to delete from S3: {}", e.getMessage());
+        } catch (SdkException e) {
+            log.error("Failed to delete file from storage");
+            throw new FileException("Failed to delete file from storage", e);
         }
     }
 
