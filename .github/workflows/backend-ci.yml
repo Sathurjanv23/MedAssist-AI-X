@@ -7,6 +7,7 @@ on:
       - 'medassist-backend/**'
       - '.github/workflows/backend-ci.yml'
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     branches: [ main, master, backend, dev, 'medassist/**' ]
 
 permissions:
