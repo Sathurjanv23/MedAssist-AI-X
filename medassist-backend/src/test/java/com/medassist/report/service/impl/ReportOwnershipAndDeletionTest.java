@@ -123,4 +123,25 @@ class ReportOwnershipAndDeletionTest {
         verify(s3Client, never()).deleteObject(any(DeleteObjectRequest.class));
         verify(repo, never()).delete(report);
     }
+
+    @Test
+    void getReportById_generatesFreshSignedUrlFromStorageKey() {
+        S3StorageService mockStorage = mock(S3StorageService.class);
+        ReportServiceImpl svc = new ReportServiceImpl(
+                repo, mockStorage, mock(AIService.class), mock(TimelineService.class), mock(OcrService.class));
+        MedicalReport report = MedicalReport.builder()
+                .id("rep-signed")
+                .userId("owner-1")
+                .storageKey("reports/owner-1/rep-signed.pdf")
+                .status("COMPLETED")
+                .build();
+        when(repo.findByIdAndUserId("rep-signed", "owner-1")).thenReturn(Optional.of(report));
+        when(mockStorage.generateSignedUrl("reports/owner-1/rep-signed.pdf"))
+                .thenReturn("https://medassist-bucket.s3.amazonaws.com/reports/owner-1/rep-signed.pdf?X-Amz-Expires=900");
+
+        var response = svc.getReportById("owner-1", "rep-signed");
+        assertEquals("https://medassist-bucket.s3.amazonaws.com/reports/owner-1/rep-signed.pdf?X-Amz-Expires=900",
+                response.getFileUrl());
+        verify(mockStorage).generateSignedUrl("reports/owner-1/rep-signed.pdf");
+    }
 }
