@@ -390,7 +390,7 @@ function ManualHealthObservationCard() {
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+            className="min-h-[44px] px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
           >
             {mutation.isPending ? "Saving..." : "Save Observations"}
           </button>
@@ -749,8 +749,9 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
             <button
               key={u}
               type="button"
+              aria-pressed={unitSystem === u}
               onClick={() => handleUnitChange(u)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
+              className={`min-h-[44px] px-3 py-2 rounded-md text-xs font-medium border ${
                 unitSystem === u
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-background text-muted-foreground border-border"
@@ -812,7 +813,7 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+            className="min-h-[44px] px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
           >
             {mutation.isPending ? "Saving..." : "Save Body Metrics"}
           </button>
