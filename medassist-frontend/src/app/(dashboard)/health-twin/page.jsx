@@ -468,13 +468,14 @@ function HealthTrendsHistoryCard({ trends }) {
             <button
               key={r}
               type="button"
+              aria-pressed={range === r && !startDate && !endDate}
               onClick={() => {
                 setRange(r);
                 setStartDate("");
                 setEndDate("");
                 setPage(0);
               }}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-medium border ${
                 range === r && !startDate && !endDate
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-background text-muted-foreground border-border"
@@ -607,18 +608,20 @@ function HealthTrendsHistoryCard({ trends }) {
           <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
             <button
               type="button"
+              aria-label="Previous page of measurement history"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="px-3 py-1 rounded-md border border-border disabled:opacity-40"
+              className="min-h-[36px] px-3 py-1.5 rounded-md border border-border disabled:opacity-40"
             >
               Previous
             </button>
             <span>Page {page + 1}</span>
             <button
               type="button"
+              aria-label="Next page of measurement history"
               disabled={!hasNext}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1 rounded-md border border-border disabled:opacity-40"
+              className="min-h-[36px] px-3 py-1.5 rounded-md border border-border disabled:opacity-40"
             >
               Next
             </button>
