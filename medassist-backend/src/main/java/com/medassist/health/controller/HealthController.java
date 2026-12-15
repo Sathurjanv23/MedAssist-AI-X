@@ -53,8 +53,11 @@ public class HealthController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         UserResponse user = userService.getCurrentUser(userDetails.getUsername());
-        return ResponseEntity.ok(ApiResponse.success(
-                healthService.getHealthTrends(user.getId(), metric, from, to, page, size)));
+        long total = healthService.countHealthTrends(user.getId(), metric, from, to);
+        return ResponseEntity.ok()
+                .header("X-Total-Count", String.valueOf(total))
+                .body(ApiResponse.success(
+                        healthService.getHealthTrends(user.getId(), metric, from, to, page, size)));
     }
 
     @PutMapping

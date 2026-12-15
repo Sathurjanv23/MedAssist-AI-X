@@ -343,6 +343,22 @@ public class HealthServiceImpl implements HealthService {
         return filtered.subList(fromIdx, toIdx);
     }
 
+    @Override
+    public long countHealthTrends(String userId, String metric, java.time.LocalDateTime from, java.time.LocalDateTime to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new BadRequestException("Start date must not be after end date");
+        }
+        HealthData hd = healthDataRepository.findByUserId(userId).orElse(null);
+        if (hd == null || hd.getHealthTrends() == null) {
+            return 0L;
+        }
+        return hd.getHealthTrends().stream()
+                .filter(t -> metric == null || metric.isBlank() || metric.equalsIgnoreCase(t.getMetric()))
+                .filter(t -> from == null || (t.getRecordedAt() != null && !t.getRecordedAt().isBefore(from)))
+                .filter(t -> to == null || (t.getRecordedAt() != null && !t.getRecordedAt().isAfter(to)))
+                .count();
+    }
+
     private boolean hasHealthContent(HealthData data) {
         return data.getSleepData() != null || data.getActivityData() != null || data.getNutritionData() != null;
     }
