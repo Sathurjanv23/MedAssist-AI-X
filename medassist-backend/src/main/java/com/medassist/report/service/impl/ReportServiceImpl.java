@@ -2,6 +2,7 @@ package com.medassist.report.service.impl;
 
 import com.medassist.ai.service.AIService;
 import com.medassist.common.exception.BadRequestException;
+import com.medassist.common.exception.FileException;
 import com.medassist.ocr.model.OcrModels;
 import com.medassist.ocr.service.OcrService;
 import com.medassist.report.dto.response.ReportResponse;
@@ -176,9 +177,10 @@ public class ReportServiceImpl implements ReportService {
         String keyToDelete = (report.getStorageKey() != null && !report.getStorageKey().isBlank())
                 ? s3StorageService.extractStorageKey(report.getStorageKey(), userId)
                 : s3StorageService.extractStorageKey(report.getFileUrl(), userId);
-        if (keyToDelete != null && !keyToDelete.isBlank()) {
-            s3StorageService.deleteFile(keyToDelete);
+        if (keyToDelete == null || keyToDelete.isBlank()) {
+            throw new FileException("Report storage reference is missing");
         }
+        s3StorageService.deleteFile(keyToDelete);
         reportRepository.delete(report);
     }
 
