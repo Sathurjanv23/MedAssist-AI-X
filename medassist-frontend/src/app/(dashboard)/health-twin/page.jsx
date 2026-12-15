@@ -493,7 +493,38 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
   const [unitSystem, setUnitSystem] = useState("metric");
   const [weightKg, setWeightKg] = useState("");
   const [heightCm, setHeightCm] = useState("");
+  const [canonicalWeightKg, setCanonicalWeightKg] = useState(null);
+  const [canonicalHeightCm, setCanonicalHeightCm] = useState(null);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
+
+  const handleUnitChange = (nextUnit) => {
+    if (nextUnit === unitSystem) return;
+    if (weightKg !== "") {
+      const parsed = Number(weightKg);
+      if (!Number.isNaN(parsed)) {
+        const baseKg = canonicalWeightKg != null
+          ? canonicalWeightKg
+          : unitSystem === "imperial"
+          ? lbsToKg(parsed)
+          : parsed;
+        setCanonicalWeightKg(baseKg);
+        setWeightKg(String(nextUnit === "imperial" ? kgToLbs(baseKg) : baseKg));
+      }
+    }
+    if (heightCm !== "") {
+      const parsed = Number(heightCm);
+      if (!Number.isNaN(parsed)) {
+        const baseCm = canonicalHeightCm != null
+          ? canonicalHeightCm
+          : unitSystem === "imperial"
+          ? inchesToCm(parsed)
+          : parsed;
+        setCanonicalHeightCm(baseCm);
+        setHeightCm(String(nextUnit === "imperial" ? cmToInches(baseCm) : baseCm));
+      }
+    }
+    setUnitSystem(nextUnit);
+  };
 
   const mutation = useMutation({
     mutationFn: (payload) => healthApi.updateHealthData(payload),
@@ -516,18 +547,30 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
     const body = {};
     if (weightKg !== "") {
       const rawW = Number(weightKg);
-      const w = unitSystem === "imperial" ? lbsToKg(rawW) : rawW;
+      const w = canonicalWeightKg != null ? canonicalWeightKg : unitSystem === "imperial" ? lbsToKg(rawW) : rawW;
       if (Number.isNaN(w) || w <= 0 || w > 500) {
-        setFeedback({ type: "error", message: "Weight must be between 0 and 500 kg." });
+        setFeedback({
+          type: "error",
+          message:
+            unitSystem === "imperial"
+              ? "Weight must be between 0 and 1102.3 lbs."
+              : "Weight must be between 0 and 500 kg.",
+        });
         return;
       }
       body.weightKg = w;
     }
     if (heightCm !== "") {
       const rawH = Number(heightCm);
-      const h = unitSystem === "imperial" ? inchesToCm(rawH) : rawH;
+      const h = canonicalHeightCm != null ? canonicalHeightCm : unitSystem === "imperial" ? inchesToCm(rawH) : rawH;
       if (Number.isNaN(h) || h <= 0 || h > 300) {
-        setFeedback({ type: "error", message: "Height must be between 0 and 300 cm." });
+        setFeedback({
+          type: "error",
+          message:
+            unitSystem === "imperial"
+              ? "Height must be between 0 and 118.1 in."
+              : "Height must be between 0 and 300 cm.",
+        });
         return;
       }
       body.heightCm = h;
@@ -555,7 +598,7 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
             <button
               key={u}
               type="button"
-              onClick={() => setUnitSystem(u)}
+              onClick={() => handleUnitChange(u)}
               className={`px-2.5 py-1 rounded-md text-xs font-medium border ${
                 unitSystem === u
                   ? "bg-primary text-primary-foreground border-primary"
@@ -577,7 +620,10 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
             type="number"
             step="0.1"
             value={weightKg}
-            onChange={(e) => setWeightKg(e.target.value)}
+            onChange={(e) => {
+              setWeightKg(e.target.value);
+              setCanonicalWeightKg(null);
+            }}
             placeholder={
               bodyMetrics?.weightKg != null
                 ? String(unitSystem === "metric" ? bodyMetrics.weightKg : kgToLbs(bodyMetrics.weightKg))
@@ -597,7 +643,10 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
             type="number"
             step="0.1"
             value={heightCm}
-            onChange={(e) => setHeightCm(e.target.value)}
+            onChange={(e) => {
+              setHeightCm(e.target.value);
+              setCanonicalHeightCm(null);
+            }}
             placeholder={
               bodyMetrics?.heightCm != null
                 ? String(unitSystem === "metric" ? bodyMetrics.heightCm : cmToInches(bodyMetrics.heightCm))

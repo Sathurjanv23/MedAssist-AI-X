@@ -11,3 +11,10 @@ test("cmToInches and inchesToCm convert accurately", () => {
   assert.equal(cmToInches(175), 68.9);
   assert.equal(inchesToCm(68.9), 175);
 });
+
+test("repeated metric-imperial-metric conversion preserves canonical value", () => {
+  const originalKg = 72.4;
+  const lbs = kgToLbs(originalKg);
+  const backToKg = lbsToKg(lbs);
+  assert.ok(Math.abs(backToKg - originalKg) <= 0.1);
+});
