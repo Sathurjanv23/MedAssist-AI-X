@@ -190,12 +190,16 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private ReportResponse mapToResponse(MedicalReport report) {
+        String resolvedFileUrl = (report.getStorageKey() != null && !report.getStorageKey().isBlank())
+                ? s3StorageService.generateSignedUrl(report.getStorageKey())
+                : report.getFileUrl();
+
         ReportResponse.ReportResponseBuilder builder = ReportResponse.builder()
                 .id(report.getId())
                 .userId(report.getUserId())
                 .fileName(report.getFileName())
                 .originalFileName(report.getOriginalFileName())
-                .fileUrl(report.getFileUrl())
+                .fileUrl(resolvedFileUrl)
                 .fileType(report.getFileType())
                 .fileSize(report.getFileSize())
                 .reportType(report.getReportType())
