@@ -68,6 +68,16 @@ export const healthApi = {
   recalculate: async () => {
     await apiClient.post("/api/health/recalculate");
   },
+  getHealthTrends: async ({ metric, from, to, page = 0, size = 20 } = {}) => {
+    const params = new URLSearchParams();
+    if (metric && metric !== "all") params.set("metric", metric);
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    params.set("page", String(page));
+    params.set("size", String(size));
+    const res = await apiClient.get(`/api/health/trends?${params.toString()}`);
+    return unwrap(res);
+  },
 };
 
 // -- Health Timeline -----------------------------------------------------------
