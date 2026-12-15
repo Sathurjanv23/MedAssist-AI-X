@@ -78,6 +78,21 @@ export const healthApi = {
     const res = await apiClient.get(`/api/health/trends?${params.toString()}`);
     return unwrap(res);
   },
+  getHealthTrendsPage: async ({ metric, from, to, page = 0, size = 20 } = {}) => {
+    const params = new URLSearchParams();
+    if (metric && metric !== "all") params.set("metric", metric);
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    params.set("page", String(page));
+    params.set("size", String(size));
+    const res = await apiClient.get(`/api/health/trends?${params.toString()}`);
+    const totalHeader = res?.headers?.["x-total-count"];
+    const totalCount = totalHeader != null && totalHeader !== "" ? Number(totalHeader) : null;
+    return {
+      items: unwrap(res) || [],
+      totalCount: Number.isFinite(totalCount) ? totalCount : null,
+    };
+  },
 };
 
 // -- Health Timeline -----------------------------------------------------------

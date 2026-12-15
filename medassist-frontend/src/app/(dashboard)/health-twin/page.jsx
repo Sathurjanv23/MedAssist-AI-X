@@ -429,14 +429,14 @@ function HealthTrendsHistoryCard({ trends }) {
   const computedTo = endDate ? `${endDate}T23:59:59.999999999` : undefined;
 
   const {
-    data: serverTrends,
+    data: serverTrendsPage,
     isLoading,
     isError,
     refetch,
   } = useQuery({
     queryKey: ["health-trends", metricFilter, computedFrom || "", computedTo || "", page, pageSize],
     queryFn: () =>
-      healthApi.getHealthTrends({
+      healthApi.getHealthTrendsPage({
         metric: metricFilter,
         from: computedFrom,
         to: computedTo,
@@ -447,8 +447,9 @@ function HealthTrendsHistoryCard({ trends }) {
     retry: 1,
   });
 
-  const items = Array.isArray(serverTrends) ? serverTrends : [];
-  const hasNext = items.length === pageSize;
+  const items = Array.isArray(serverTrendsPage?.items) ? serverTrendsPage.items : [];
+  const totalCount = serverTrendsPage?.totalCount ?? null;
+  const hasNext = totalCount != null ? (page + 1) * pageSize < totalCount : items.length === pageSize;
 
   const handleResetFilters = () => {
     setRange("all");
@@ -562,7 +563,10 @@ function HealthTrendsHistoryCard({ trends }) {
               >
                 Previous
               </button>
-              <span>Page {page + 1}</span>
+              <span>
+              Page {page + 1}
+              {totalCount != null ? ` (${totalCount} total)` : ""}
+            </span>
               <button
                 type="button"
                 disabled
@@ -614,7 +618,10 @@ function HealthTrendsHistoryCard({ trends }) {
             >
               Previous
             </button>
-            <span>Page {page + 1}</span>
+            <span>
+              Page {page + 1}
+              {totalCount != null ? ` (${totalCount} total)` : ""}
+            </span>
             <button
               type="button"
               aria-label="Next page of measurement history"
