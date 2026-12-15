@@ -16,6 +16,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 import java.io.IOException;
+import java.net.URI;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.UUID;
@@ -101,28 +102,36 @@ public class S3StorageService {
             return null;
         }
         String candidate = fileUrlOrKey.trim();
-        int queryIdx = candidate.indexOf('?');
-        if (queryIdx >= 0) {
-            candidate = candidate.substring(0, queryIdx);
-        }
-        if (candidate.startsWith("s3://")) {
-            int slashAfterBucket = candidate.indexOf('/', 5);
-            String uriBucket = slashAfterBucket >= 0 ? candidate.substring(5, slashAfterBucket) : candidate.substring(5);
-            if (bucketName != null && !bucketName.isBlank() && !bucketName.equals(uriBucket)) {
-                throw new FileException("Storage bucket mismatch");
+        if (candidate.contains("://")) {
+            URI uri;
+            try {
+                uri = URI.create(candidate);
+            } catch (IllegalArgumentException e) {
+                throw new FileException("Invalid storage URI", e);
             }
-            candidate = slashAfterBucket >= 0 ? candidate.substring(slashAfterBucket + 1) : "";
-        } else if (candidate.startsWith("http://") || candidate.startsWith("https://")) {
-            int schemeEnd = candidate.indexOf("://") + 3;
-            int pathStart = candidate.indexOf('/', schemeEnd);
-            String host = pathStart >= 0 ? candidate.substring(schemeEnd, pathStart) : candidate.substring(schemeEnd);
-            String path = pathStart >= 0 ? candidate.substring(pathStart + 1) : "";
-            if (bucketName != null && !bucketName.isBlank()
-                    && !host.startsWith(bucketName + ".")
-                    && !path.startsWith(bucketName + "/")) {
-                throw new FileException("Storage bucket mismatch");
+            String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+            String host = uri.getHost() != null ? uri.getHost() : "";
+            String path = uri.getPath() != null ? uri.getPath() : "";
+            if (path.startsWith("/")) {
+                path = path.substring(1);
             }
-            candidate = path.startsWith(bucketName + "/") ? path.substring(bucketName.length() + 1) : path;
+            if ("s3".equals(scheme)) {
+                if (bucketName != null && !bucketName.isBlank() && !bucketName.equals(host)) {
+                    throw new FileException("Storage bucket mismatch");
+                }
+                candidate = path;
+            } else if ("http".equals(scheme) || "https".equals(scheme)) {
+                if (bucketName != null && !bucketName.isBlank()
+                        && !host.startsWith(bucketName + ".")
+                        && !path.startsWith(bucketName + "/")) {
+                    throw new FileException("Storage bucket mismatch");
+                }
+                candidate = (bucketName != null && !bucketName.isBlank() && path.startsWith(bucketName + "/"))
+                        ? path.substring(bucketName.length() + 1)
+                        : path;
+            } else {
+                throw new FileException("Unsupported storage URI scheme");
+            }
         }
         String expectedPrefix = "reports/" + expectedUserId + "/";
         if (!candidate.startsWith(expectedPrefix) || candidate.contains("..")) {
