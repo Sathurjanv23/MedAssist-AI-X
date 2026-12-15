@@ -420,12 +420,13 @@ function HealthTrendsHistoryCard({ trends }) {
   const pageSize = 10;
 
   const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
+  const isInvalidDateRange = Boolean(startDate && endDate && startDate > endDate);
   const computedFrom = startDate
     ? `${startDate}T00:00:00`
     : rangeDays != null
     ? new Date(nowMs - rangeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 19)
     : undefined;
-  const computedTo = endDate ? `${endDate}T23:59:59` : undefined;
+  const computedTo = endDate ? `${endDate}T23:59:59.999999999` : undefined;
 
   const {
     data: serverTrends,
@@ -440,12 +441,15 @@ function HealthTrendsHistoryCard({ trends }) {
         from: computedFrom,
         to: computedTo,
         page,
-        size: pageSize,
+        size: pageSize + 1,
       }),
+    enabled: !isInvalidDateRange,
     retry: 1,
   });
 
-  const items = Array.isArray(serverTrends) ? serverTrends : trends || [];
+  const rawItems = Array.isArray(serverTrends) ? serverTrends : [];
+  const hasNext = rawItems.length > pageSize;
+  const items = rawItems.slice(0, pageSize);
 
   const handleResetFilters = () => {
     setRange("all");
@@ -524,7 +528,11 @@ function HealthTrendsHistoryCard({ trends }) {
           </button>
         </div>
       </div>
-      {isLoading ? (
+      {isInvalidDateRange ? (
+        <p role="alert" className="text-sm text-destructive mt-4">
+          Start date must not be after end date.
+        </p>
+      ) : isLoading ? (
         <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>Loading measurement history...</span>
@@ -541,9 +549,30 @@ function HealthTrendsHistoryCard({ trends }) {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground mt-4">
-          No measurement history matches the selected filter.
-        </p>
+        <>
+          <p className="text-sm text-muted-foreground mt-4">
+            No measurement history matches the selected filter.
+          </p>
+          {page > 0 && (
+            <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                className="px-3 py-1 rounded-md border border-border"
+              >
+                Previous
+              </button>
+              <span>Page {page + 1}</span>
+              <button
+                type="button"
+                disabled
+                className="px-3 py-1 rounded-md border border-border disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <>
           <div className="mt-4 divide-y divide-border">
@@ -587,7 +616,7 @@ function HealthTrendsHistoryCard({ trends }) {
             <span>Page {page + 1}</span>
             <button
               type="button"
-              disabled={items.length < pageSize}
+              disabled={!hasNext}
               onClick={() => setPage((p) => p + 1)}
               className="px-3 py-1 rounded-md border border-border disabled:opacity-40"
             >
