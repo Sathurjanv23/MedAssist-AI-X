@@ -6,7 +6,7 @@ import { Heart, Activity, Droplets, Brain, Moon, TrendingUp, TrendingDown, Targe
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { GlowCard, HealthScoreRing, RiskBadge, AIOrb, PageTransition, SectionHeader } from "@/components/common";
 import { healthApi } from "@/lib/api";
-import { buildTrendChartSeries, summarizeTrendSeries, METRIC_META } from "@/lib/trendChart";
+import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, METRIC_META } from "@/lib/trendChart";
 import { cmToInches, inchesToCm, kgToLbs, lbsToKg } from "@/lib/units";
 import { useAuthStore } from "@/store/auth.store";
 
@@ -368,23 +368,23 @@ function HealthTrendChartCard() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Latest</p>
-                <p className="font-semibold text-foreground">{summary.latest}{meta.unit ? ` ${meta.unit}` : ""}</p>
+                <p className="font-semibold text-foreground">{formatMetricValue(summary.latest, meta.unit)}</p>
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Period Change</p>
                 <p className="font-semibold text-foreground">
                   {summary.count === 1
                     ? "First entry"
-                    : `${summary.delta > 0 ? `+${summary.delta}` : summary.delta}${meta.unit ? ` ${meta.unit}` : ""}`}
+                    : `${summary.delta > 0 ? "+" : ""}${formatMetricValue(summary.delta, meta.unit)}`}
                 </p>
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Lowest</p>
-                <p className="font-semibold text-foreground">{summary.min}{meta.unit ? ` ${meta.unit}` : ""}</p>
+                <p className="font-semibold text-foreground">{formatMetricValue(summary.min, meta.unit)}</p>
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Highest</p>
-                <p className="font-semibold text-foreground">{summary.max}{meta.unit ? ` ${meta.unit}` : ""}</p>
+                <p className="font-semibold text-foreground">{formatMetricValue(summary.max, meta.unit)}</p>
               </div>
               </div>
             </div>
@@ -396,7 +396,7 @@ function HealthTrendChartCard() {
                 <XAxis dataKey="dateLabel" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip
-                  formatter={(val) => [`${val}${meta.unit ? ` ${meta.unit}` : ""}`, meta.label]}
+                  formatter={(val) => [formatMetricValue(Number(val), meta.unit), meta.label]}
                   contentStyle={{
                     background: "hsl(var(--card))",
                     border: "1px solid hsl(var(--border))",
