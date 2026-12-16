@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildTrendChartSeries, summarizeTrendSeries, METRIC_META } from "../src/lib/trendChart.js";
+import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, METRIC_META } from "../src/lib/trendChart.js";
 
 test("buildTrendChartSeries sorts chronologically and preserves zero values", () => {
   const input = [
@@ -72,4 +72,13 @@ test("summarizeTrendSeries computes latest, first, delta, min, max, and count", 
     max: 71.0,
     count: 3,
   });
+});
+
+test("formatMetricValue formats numbers with consistent precision and unit", () => {
+  assert.equal(formatMetricValue(0, "steps"), "0 steps");
+  assert.equal(formatMetricValue(7.5, "hrs"), "7.5 hrs");
+  assert.equal(formatMetricValue(70.256, "kg"), "70.26 kg");
+  assert.equal(formatMetricValue(8000), "8000");
+  assert.equal(formatMetricValue(null, "kg"), "—");
+  assert.equal(formatMetricValue(NaN, "kg"), "—");
 });
