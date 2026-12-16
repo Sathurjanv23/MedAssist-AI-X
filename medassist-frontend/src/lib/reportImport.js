@@ -31,6 +31,28 @@ function parseMeasurementValue(raw) {
   return NaN;
 }
 
+function parseValidTimestamp(raw) {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
+  if (dateMatch) {
+    const year = Number(dateMatch[1]);
+    const month = Number(dateMatch[2]);
+    const day = Number(dateMatch[3]);
+    const check = new Date(Date.UTC(year, month - 1, day));
+    if (
+      check.getUTCFullYear() !== year ||
+      check.getUTCMonth() !== month - 1 ||
+      check.getUTCDate() !== day
+    ) {
+      return null;
+    }
+  }
+  const ms = Date.parse(trimmed);
+  return Number.isFinite(ms) ? trimmed : null;
+}
+
 /**
  * Maps raw AI-extracted report measurements/labValues into validated Health Twin
  * import candidates. Every candidate defaults to `selected: false` so users must
@@ -41,8 +63,7 @@ export function buildReportImportCandidates(report) {
   const reportId = typeof report.id === "string" ? report.id.trim() : "";
   if (!reportId) return [];
   const rawDate = report.reportDate || report.createdAt || null;
-  const parsedDateMs = rawDate ? Date.parse(rawDate) : NaN;
-  const recordedAt = rawDate && Number.isFinite(parsedDateMs) ? rawDate : null;
+  const recordedAt = parseValidTimestamp(rawDate);
   const candidates = [];
 
   for (let i = 0; i < report.labValues.length; i++) {
