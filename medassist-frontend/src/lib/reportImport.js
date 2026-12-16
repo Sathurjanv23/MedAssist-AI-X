@@ -37,8 +37,12 @@ function parseMeasurementValue(raw) {
  * explicitly review and confirm before importing.
  */
 export function buildReportImportCandidates(report) {
-  if (!report || !Array.isArray(report.labValues)) return [];
-  const recordedAt = report.reportDate || report.createdAt || null;
+  if (!report || typeof report !== "object" || !Array.isArray(report.labValues)) return [];
+  const reportId = typeof report.id === "string" ? report.id.trim() : "";
+  if (!reportId) return [];
+  const rawDate = report.reportDate || report.createdAt || null;
+  const parsedDateMs = rawDate ? Date.parse(rawDate) : NaN;
+  const recordedAt = rawDate && Number.isFinite(parsedDateMs) ? rawDate : null;
   const candidates = [];
 
   for (let i = 0; i < report.labValues.length; i++) {
@@ -137,14 +141,49 @@ export function buildReportImportCandidates(report) {
       continue;
     }
 
+    if (
+      (targetMetric === "weight_kg" || targetMetric === "height_cm") &&
+      normalizedValue <= 0
+    ) {
+      candidates.push({
+        id: `${reportId}-${i}`,
+        name: item.name || targetMetric,
+        metric: targetMetric,
+        value: null,
+        unit: item.unit || "",
+        recordedAt,
+        source: `report:${reportId}`,
+        supported: false,
+        reason: `${targetMetric === "weight_kg" ? "Weight" : "Height"} must be greater than zero`,
+        selected: false,
+      });
+      continue;
+    }
+
+    if (targetMetric === "daily_steps" && !Number.isInteger(normalizedValue)) {
+      candidates.push({
+        id: `${reportId}-${i}`,
+        name: item.name || targetMetric,
+        metric: targetMetric,
+        value: null,
+        unit: item.unit || "",
+        recordedAt,
+        source: `report:${reportId}`,
+        supported: false,
+        reason: "Daily steps must be a whole number",
+        selected: false,
+      });
+      continue;
+    }
+
     candidates.push({
-      id: `${report.id || "report"}-${i}`,
+      id: `${reportId}-${i}`,
       name: item.name || targetMetric,
       metric: targetMetric,
-      value: Number(normalizedValue.toFixed(2)),
+      value: Number(normalizedValue.toFixed(4)),
       unit: normalizedUnit,
       recordedAt,
-      source: `report:${report.id || "unknown"}`,
+      source: `report:${reportId}`,
       supported: true,
       reason: null,
       selected: false,
