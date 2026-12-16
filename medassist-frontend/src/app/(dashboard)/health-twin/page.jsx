@@ -426,6 +426,7 @@ function ManualHealthObservationCard() {
       queryClient.invalidateQueries({ queryKey: ["health-twin"] });
       queryClient.invalidateQueries({ queryKey: ["health-data"] });
       queryClient.invalidateQueries({ queryKey: ["health-trends"] });
+      queryClient.invalidateQueries({ queryKey: ["health-trend-chart"] });
       setFeedback({ type: "success", message: "Health observations updated." });
     },
     onError: (err) => {
@@ -840,6 +841,7 @@ function BodyMetricsEntryCard({ bodyMetrics }) {
       queryClient.invalidateQueries({ queryKey: ["health-twin"] });
       queryClient.invalidateQueries({ queryKey: ["health-data"] });
       queryClient.invalidateQueries({ queryKey: ["health-trends"] });
+      queryClient.invalidateQueries({ queryKey: ["health-trend-chart"] });
       setFeedback({ type: "success", message: "Body metrics saved." });
     },
     onError: (err) => {
