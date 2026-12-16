@@ -143,4 +143,47 @@ test("buildReportImportCandidates rejects impossible calendar dates like 2026-02
 
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].recordedAt, null);
+  assert.equal(candidates[0].dateNeedsReview, true);
+});
+
+test("buildReportImportCandidates rejects non-ISO and ambiguous dates and preserves raw fields on rejected branches", () => {
+  const nonIso = buildReportImportCandidates({
+    id: "rep-noniso",
+    reportDate: "02/30/2026",
+    labValues: [
+      { name: "Cholesterol", value: 180, unit: "mg/dL" },
+      { name: "Weight", value: 70, unit: "stones" },
+    ],
+  });
+  assert.equal(nonIso[0].recordedAt, null);
+  assert.equal(nonIso[0].dateNeedsReview, true);
+  assert.equal(nonIso[0].rawValue, 180);
+  assert.equal(nonIso[0].rawUnit, "mg/dL");
+  assert.equal(nonIso[1].rawValue, 70);
+  assert.equal(nonIso[1].rawUnit, "stones");
+  assert.equal(nonIso[1].dateNeedsReview, true);
+
+  const ambiguous = buildReportImportCandidates({
+    id: "rep-ambig",
+    reportDate: "03/04/2026",
+    labValues: [{ name: "Weight", value: 70, unit: "kg" }],
+  });
+  assert.equal(ambiguous[0].recordedAt, null);
+  assert.equal(ambiguous[0].dateNeedsReview, true);
+});
+
+test("buildReportImportCandidates preserves rawValue/rawUnit and flags missing reportDate for review", () => {
+  const candidates = buildReportImportCandidates({
+    id: "rep-raw",
+    createdAt: "2026-12-15T08:00:00Z",
+    labValues: [{ name: "Water", value: 500, unit: "mL" }],
+  });
+
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].rawValue, 500);
+  assert.equal(candidates[0].rawUnit, "mL");
+  assert.equal(candidates[0].value, 0.5);
+  assert.equal(candidates[0].unit, "L");
+  assert.equal(candidates[0].recordedAt, null);
+  assert.equal(candidates[0].dateNeedsReview, true);
 });
