@@ -70,3 +70,36 @@ test("buildReportImportCandidates rejects null, undefined, blank, boolean, array
   assert.equal(candidates[8].unit, "steps");
   assert.equal(candidates[8].selected, false);
 });
+
+test("buildReportImportCandidates converts mL->L, m->cm, minutes->hrs and rejects unsupported or missing units", () => {
+  const candidates = buildReportImportCandidates({
+    id: "rep-units",
+    reportDate: "2026-12-10T09:00:00Z",
+    labValues: [
+      { name: "Water", value: 500, unit: "mL" },
+      { name: "Height", value: 1.75, unit: "m" },
+      { name: "Sleep", value: 90, unit: "minutes" },
+      { name: "Weight", value: 70, unit: "" },
+      { name: "Weight", value: 70, unit: "stones" },
+    ],
+  });
+
+  assert.equal(candidates.length, 5);
+  assert.equal(candidates[0].value, 0.5);
+  assert.equal(candidates[0].unit, "L");
+  assert.equal(candidates[0].supported, true);
+
+  assert.equal(candidates[1].value, 175);
+  assert.equal(candidates[1].unit, "cm");
+  assert.equal(candidates[1].supported, true);
+
+  assert.equal(candidates[2].value, 1.5);
+  assert.equal(candidates[2].unit, "hrs");
+  assert.equal(candidates[2].supported, true);
+
+  assert.equal(candidates[3].supported, false);
+  assert.equal(candidates[3].selected, false);
+
+  assert.equal(candidates[4].supported, false);
+  assert.equal(candidates[4].selected, false);
+});
