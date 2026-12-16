@@ -367,7 +367,11 @@ function HealthTrendChartCard() {
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Change</p>
-                <p className="font-semibold text-foreground">{summary.delta > 0 ? `+${summary.delta}` : summary.delta}{meta.unit ? ` ${meta.unit}` : ""}</p>
+                <p className="font-semibold text-foreground">
+                  {summary.count === 1
+                    ? "First entry"
+                    : `${summary.delta > 0 ? `+${summary.delta}` : summary.delta}${meta.unit ? ` ${meta.unit}` : ""}`}
+                </p>
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Min</p>
