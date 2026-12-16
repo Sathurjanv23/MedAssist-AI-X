@@ -144,3 +144,19 @@ test("buildReportImportCandidates rejects impossible calendar dates like 2026-02
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].recordedAt, null);
 });
+
+test("buildReportImportCandidates preserves rawValue/rawUnit and flags missing reportDate for review", () => {
+  const candidates = buildReportImportCandidates({
+    id: "rep-raw",
+    createdAt: "2026-12-15T08:00:00Z",
+    labValues: [{ name: "Water", value: 500, unit: "mL" }],
+  });
+
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].rawValue, 500);
+  assert.equal(candidates[0].rawUnit, "mL");
+  assert.equal(candidates[0].value, 0.5);
+  assert.equal(candidates[0].unit, "L");
+  assert.equal(candidates[0].recordedAt, null);
+  assert.equal(candidates[0].dateNeedsReview, true);
+});

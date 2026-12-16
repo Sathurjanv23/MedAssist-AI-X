@@ -62,8 +62,9 @@ export function buildReportImportCandidates(report) {
   if (!report || typeof report !== "object" || !Array.isArray(report.labValues)) return [];
   const reportId = typeof report.id === "string" ? report.id.trim() : "";
   if (!reportId) return [];
-  const rawDate = report.reportDate || report.createdAt || null;
+  const rawDate = report.reportDate || null;
   const recordedAt = parseValidTimestamp(rawDate);
+  const dateNeedsReview = recordedAt === null;
   const candidates = [];
 
   for (let i = 0; i < report.labValues.length; i++) {
@@ -172,7 +173,10 @@ export function buildReportImportCandidates(report) {
         metric: targetMetric,
         value: null,
         unit: item.unit || "",
+        rawValue: item.value ?? null,
+        rawUnit: item.unit || "",
         recordedAt,
+        dateNeedsReview,
         source: `report:${reportId}`,
         supported: false,
         reason: `${targetMetric === "weight_kg" ? "Weight" : "Height"} must be greater than zero`,
@@ -188,7 +192,10 @@ export function buildReportImportCandidates(report) {
         metric: targetMetric,
         value: null,
         unit: item.unit || "",
+        rawValue: item.value ?? null,
+        rawUnit: item.unit || "",
         recordedAt,
+        dateNeedsReview,
         source: `report:${reportId}`,
         supported: false,
         reason: "Daily steps must be a whole number",
@@ -203,7 +210,10 @@ export function buildReportImportCandidates(report) {
       metric: targetMetric,
       value: Number(normalizedValue.toFixed(4)),
       unit: normalizedUnit,
+      rawValue: item.value ?? null,
+      rawUnit: item.unit || "",
       recordedAt,
+      dateNeedsReview,
       source: `report:${reportId}`,
       supported: true,
       reason: null,
