@@ -133,3 +133,14 @@ test("buildReportImportCandidates rejects 0 weight/height, fractional steps, mis
   assert.equal(candidates[4].supported, true);
   assert.equal(candidates[4].value, 0);
 });
+
+test("buildReportImportCandidates rejects impossible calendar dates like 2026-02-30", () => {
+  const candidates = buildReportImportCandidates({
+    id: "rep-cal",
+    reportDate: "2026-02-30T10:00:00Z",
+    labValues: [{ name: "Weight", value: 70, unit: "kg" }],
+  });
+
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].recordedAt, null);
+});
