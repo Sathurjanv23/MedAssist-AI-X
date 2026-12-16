@@ -16,3 +16,31 @@ test("buildTrendChartSeries sorts chronologically and preserves zero values", ()
   assert.equal(series[1].value, 8500);
   assert.equal(series[0].unit, METRIC_META.daily_steps.unit);
 });
+
+test("buildTrendChartSeries excludes missing, null, empty, and invalid timestamps", () => {
+  const input = [
+    { metric: "weight_kg", currentValue: 70 },
+    { metric: "weight_kg", currentValue: 71, recordedAt: null },
+    { metric: "weight_kg", currentValue: 72, recordedAt: "" },
+    { metric: "weight_kg", currentValue: 73, recordedAt: "not-a-date" },
+    { metric: "weight_kg", currentValue: Number.NaN, recordedAt: "2026-12-10T10:00:00Z" },
+    { metric: "weight_kg", currentValue: Number.POSITIVE_INFINITY, recordedAt: "2026-12-10T10:00:00Z" },
+    { metric: "weight_kg", currentValue: 74.5, recordedAt: "2026-12-12T08:30:00Z" },
+  ];
+
+  const series = buildTrendChartSeries(input, "weight_kg");
+  assert.equal(series.length, 1);
+  assert.equal(series[0].value, 74.5);
+});
+
+test("buildTrendChartSeries handles empty input and single observation", () => {
+  assert.deepEqual(buildTrendChartSeries([], "sleep_hours"), []);
+  assert.deepEqual(buildTrendChartSeries(null, "sleep_hours"), []);
+
+  const single = buildTrendChartSeries(
+    [{ metric: "sleep_hours", currentValue: 7.5, recordedAt: "2026-12-15T07:00:00Z" }],
+    "sleep_hours"
+  );
+  assert.equal(single.length, 1);
+  assert.equal(single[0].value, 7.5);
+});
