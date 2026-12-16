@@ -430,7 +430,7 @@ function HealthTrendChartCard() {
                   {series.map((pt, idx) => (
                     <tr key={`${pt.recordedAt}-${idx}`} className="border-b border-border/50">
                       <td className="py-1 pr-3">{pt.dateLabel}</td>
-                      <td className="py-1 font-medium text-foreground">{pt.value}</td>
+                      <td className="py-1 font-medium text-foreground">{formatMetricValue(pt.value, meta.unit)}</td>
                     </tr>
                   ))}
                 </tbody>
