@@ -371,7 +371,7 @@ function HealthTrendChartCard() {
                 <p className="font-semibold text-foreground">{summary.latest}{meta.unit ? ` ${meta.unit}` : ""}</p>
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
-                <p className="text-muted-foreground">Change</p>
+                <p className="text-muted-foreground">Period Change</p>
                 <p className="font-semibold text-foreground">
                   {summary.count === 1
                     ? "First entry"
@@ -379,11 +379,11 @@ function HealthTrendChartCard() {
                 </p>
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
-                <p className="text-muted-foreground">Min</p>
+                <p className="text-muted-foreground">Lowest</p>
                 <p className="font-semibold text-foreground">{summary.min}{meta.unit ? ` ${meta.unit}` : ""}</p>
               </div>
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
-                <p className="text-muted-foreground">Max</p>
+                <p className="text-muted-foreground">Highest</p>
                 <p className="font-semibold text-foreground">{summary.max}{meta.unit ? ` ${meta.unit}` : ""}</p>
               </div>
               </div>
