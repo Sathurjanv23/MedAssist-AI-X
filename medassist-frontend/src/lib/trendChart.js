@@ -12,14 +12,19 @@ export function buildTrendChartSeries(trends, metric) {
   }
   const meta = METRIC_META[metric] || { label: metric, unit: "" };
   return trends
-    .filter((t) => t && t.metric === metric && typeof t.currentValue === "number" && Number.isFinite(t.currentValue))
+    .filter((t) => {
+      if (!t || t.metric !== metric) return false;
+      if (typeof t.currentValue !== "number" || !Number.isFinite(t.currentValue)) return false;
+      if (typeof t.recordedAt !== "string" || t.recordedAt.trim() === "") return false;
+      const ts = new Date(t.recordedAt).getTime();
+      return !Number.isNaN(ts);
+    })
     .map((t) => {
-      const ts = t.recordedAt ? new Date(t.recordedAt).getTime() : 0;
-      const safeTs = Number.isNaN(ts) ? 0 : ts;
+      const ts = new Date(t.recordedAt).getTime();
       return {
-        ts: safeTs,
-        recordedAt: t.recordedAt || "",
-        dateLabel: t.recordedAt ? new Date(t.recordedAt).toLocaleDateString() : "",
+        ts,
+        recordedAt: t.recordedAt,
+        dateLabel: new Date(ts).toLocaleDateString(),
         value: t.currentValue,
         unit: meta.unit,
         label: meta.label,
