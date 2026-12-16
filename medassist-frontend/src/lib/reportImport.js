@@ -69,10 +69,10 @@ export function buildReportImportCandidates(report) {
     let normalizedValue = rawNum;
     let normalizedUnit = rawUnit;
     if (targetMetric === "weight_kg" && (rawUnit === "lb" || rawUnit === "lbs")) {
-      normalizedValue = lbsToKg(rawNum);
+      normalizedValue = Number(lbsToKg(rawNum));
       normalizedUnit = "kg";
     } else if (targetMetric === "height_cm" && (rawUnit === "in" || rawUnit === "inch" || rawUnit === "inches")) {
-      normalizedValue = inchesToCm(rawNum);
+      normalizedValue = Number(inchesToCm(rawNum));
       normalizedUnit = "cm";
     } else if (targetMetric === "weight_kg") {
       normalizedUnit = "kg";

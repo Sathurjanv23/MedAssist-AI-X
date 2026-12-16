@@ -22,10 +22,11 @@ test("buildReportImportCandidates maps, normalizes units, and defaults selected 
   assert.equal(candidates[0].selected, false);
   assert.equal(candidates[0].source, "report:rep-123");
   assert.equal(candidates[0].recordedAt, "2026-12-10T09:00:00Z");
-  assert.ok(Math.abs(candidates[0].value - 69.85) < 0.05);
+  assert.equal(candidates[0].value, 69.9);
 
   assert.equal(candidates[1].metric, "height_cm");
   assert.equal(candidates[1].unit, "cm");
+  assert.equal(candidates[1].value, 177.8);
   assert.equal(candidates[1].supported, true);
   assert.equal(candidates[1].selected, false);
 
