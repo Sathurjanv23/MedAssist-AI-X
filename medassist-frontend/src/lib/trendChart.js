@@ -56,3 +56,13 @@ export function summarizeTrendSeries(series) {
     count: series.length,
   };
 }
+
+/**
+ * Formats a numeric measurement value with consistent decimal precision
+ * (up to 2 decimals, stripping trailing zeros) and optional unit.
+ */
+export function formatMetricValue(value, unit = "") {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  const rounded = Number(value.toFixed(2));
+  return unit ? `${rounded} ${unit}` : `${rounded}`;
+}
