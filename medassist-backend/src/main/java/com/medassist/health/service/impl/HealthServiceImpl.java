@@ -442,7 +442,16 @@ public class HealthServiceImpl implements HealthService {
                 .orElseThrow(() -> new ResourceNotFoundException("Report", "id", reportId));
 
         List<ReportImportCandidateResponse> candidates = reportImportMapper.buildCandidates(report);
-        java.util.Set<String> selectedIds = new java.util.HashSet<>(request.getSelectedCandidateIds());
+        java.util.Set<String> validIds = candidates.stream()
+                .map(ReportImportCandidateResponse::getId)
+                .collect(java.util.stream.Collectors.toSet());
+        java.util.Set<String> selectedIds = new java.util.LinkedHashSet<>();
+        for (String rawId : request.getSelectedCandidateIds()) {
+            if (rawId == null || rawId.isBlank() || !validIds.contains(rawId.trim())) {
+                throw new BadRequestException("Unknown or invalid measurement candidate: " + rawId);
+            }
+            selectedIds.add(rawId.trim());
+        }
 
         HealthData healthData = healthDataRepository.findByUserId(userId)
                 .orElseGet(() -> HealthData.builder().userId(userId).build());
@@ -473,7 +482,10 @@ public class HealthServiceImpl implements HealthService {
 
             java.time.LocalDateTime recordedAt = request.getConfirmedRecordedAt() != null
                     ? request.getConfirmedRecordedAt()
-                    : (c.getRecordedAt() != null ? c.getRecordedAt() : java.time.LocalDateTime.now());
+                    : c.getRecordedAt();
+            if (recordedAt == null) {
+                throw new BadRequestException("Measurement date is required when the report has no recorded date");
+            }
 
             healthData.getHealthTrends().add(HealthData.HealthTrend.builder()
                     .metric(metric)
