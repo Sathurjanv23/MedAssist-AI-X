@@ -15,6 +15,22 @@ const METRIC_ALIASES = {
   water_litres: "water_litres",
 };
 
+function parseMeasurementValue(raw) {
+  if (raw === null || raw === undefined || typeof raw === "boolean" || typeof raw === "object") {
+    return NaN;
+  }
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (trimmed === "") return NaN;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : NaN;
+  }
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? raw : NaN;
+  }
+  return NaN;
+}
+
 /**
  * Maps raw AI-extracted report measurements/labValues into validated Health Twin
  * import candidates. Every candidate defaults to `selected: false` so users must
@@ -31,7 +47,7 @@ export function buildReportImportCandidates(report) {
 
     const rawName = String(item.name || item.metric || "").trim().toLowerCase();
     const targetMetric = METRIC_ALIASES[rawName] || null;
-    const rawNum = typeof item.value === "number" ? item.value : Number(item.value);
+    const rawNum = parseMeasurementValue(item.value);
     const rawUnit = String(item.unit || "").trim().toLowerCase();
 
     if (!targetMetric) {
