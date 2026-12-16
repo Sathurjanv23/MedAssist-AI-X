@@ -6,7 +6,7 @@ import { Heart, Activity, Droplets, Brain, Moon, TrendingUp, TrendingDown, Targe
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { GlowCard, HealthScoreRing, RiskBadge, AIOrb, PageTransition, SectionHeader } from "@/components/common";
 import { healthApi } from "@/lib/api";
-import { buildTrendChartSeries, METRIC_META } from "@/lib/trendChart";
+import { buildTrendChartSeries, summarizeTrendSeries, METRIC_META } from "@/lib/trendChart";
 import { cmToInches, inchesToCm, kgToLbs, lbsToKg } from "@/lib/units";
 import { useAuthStore } from "@/store/auth.store";
 
@@ -295,6 +295,7 @@ function HealthTrendChartCard() {
   });
 
   const series = buildTrendChartSeries(data?.items || [], metric);
+  const summary = summarizeTrendSeries(series);
   const meta = METRIC_META[metric] || { label: metric, unit: "" };
 
   return (
@@ -358,6 +359,26 @@ function HealthTrendChartCard() {
         </p>
       ) : (
         <div className="mt-4 space-y-3">
+          {summary && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                <p className="text-muted-foreground">Latest</p>
+                <p className="font-semibold text-foreground">{summary.latest}{meta.unit ? ` ${meta.unit}` : ""}</p>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                <p className="text-muted-foreground">Change</p>
+                <p className="font-semibold text-foreground">{summary.delta > 0 ? `+${summary.delta}` : summary.delta}{meta.unit ? ` ${meta.unit}` : ""}</p>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                <p className="text-muted-foreground">Min</p>
+                <p className="font-semibold text-foreground">{summary.min}{meta.unit ? ` ${meta.unit}` : ""}</p>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                <p className="text-muted-foreground">Max</p>
+                <p className="font-semibold text-foreground">{summary.max}{meta.unit ? ` ${meta.unit}` : ""}</p>
+              </div>
+            </div>
+          )}
           <div className="w-full h-56" role="img" aria-label={`${meta.label} trend chart`}>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series}>
