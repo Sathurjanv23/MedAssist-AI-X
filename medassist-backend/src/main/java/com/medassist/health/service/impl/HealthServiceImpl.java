@@ -1,8 +1,14 @@
 package com.medassist.health.service.impl;
 
-import com.medassist.health.dto.response.HealthTwinResponse;
-import com.medassist.health.model.HealthData;
 import com.medassist.common.exception.BadRequestException;
+import com.medassist.common.exception.ResourceNotFoundException;
+import com.medassist.health.dto.request.ReportImportConfirmRequest;
+import com.medassist.health.dto.response.HealthTwinResponse;
+import com.medassist.health.dto.response.ReportImportCandidateResponse;
+import com.medassist.health.dto.response.ReportImportConfirmResponse;
+import com.medassist.health.model.HealthData;
+import com.medassist.health.service.ReportImportMapper;
+import com.medassist.report.model.MedicalReport;
 import com.medassist.user.model.MedicalProfile;
 import com.medassist.health.repository.HealthDataRepository;
 import com.medassist.user.repository.MedicalProfileRepository;
@@ -27,6 +33,7 @@ public class HealthServiceImpl implements HealthService {
     private final MedicalProfileRepository profileRepository;
     private final MedicalReportRepository reportRepository;
     private final MedicineRepository medicineRepository;
+    private final ReportImportMapper reportImportMapper = new ReportImportMapper();
 
     @Override
     public HealthData getHealthData(String userId) {
@@ -409,6 +416,98 @@ public class HealthServiceImpl implements HealthService {
 
     private boolean hasHealthContent(HealthData data) {
         return data.getSleepData() != null || data.getActivityData() != null || data.getNutritionData() != null;
+    }
+
+    @Override
+    public List<ReportImportCandidateResponse> previewReportImport(String userId, String reportId) {
+        if (reportId == null || reportId.isBlank()) {
+            throw new BadRequestException("Report ID is required");
+        }
+        MedicalReport report = reportRepository.findByIdAndUserId(reportId.trim(), userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Report", "id", reportId));
+        return reportImportMapper.buildCandidates(report);
+    }
+
+    @Override
+    @CacheEvict(value = "health_score", key = "#userId")
+    public ReportImportConfirmResponse confirmReportImport(
+            String userId, String reportId, ReportImportConfirmRequest request) {
+        if (reportId == null || reportId.isBlank()) {
+            throw new BadRequestException("Report ID is required");
+        }
+        if (request == null || request.getSelectedCandidateIds() == null || request.getSelectedCandidateIds().isEmpty()) {
+            throw new BadRequestException("At least one measurement must be selected");
+        }
+        MedicalReport report = reportRepository.findByIdAndUserId(reportId.trim(), userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Report", "id", reportId));
+
+        List<ReportImportCandidateResponse> candidates = reportImportMapper.buildCandidates(report);
+        java.util.Set<String> validIds = candidates.stream()
+                .map(ReportImportCandidateResponse::getId)
+                .collect(java.util.stream.Collectors.toSet());
+        java.util.Set<String> selectedIds = new java.util.LinkedHashSet<>();
+        for (String rawId : request.getSelectedCandidateIds()) {
+            if (rawId == null || rawId.isBlank() || !validIds.contains(rawId.trim())) {
+                throw new BadRequestException("Unknown or invalid measurement candidate: " + rawId);
+            }
+            selectedIds.add(rawId.trim());
+        }
+
+        HealthData healthData = healthDataRepository.findByUserId(userId)
+                .orElseGet(() -> HealthData.builder().userId(userId).build());
+        if (healthData.getHealthTrends() == null) {
+            healthData.setHealthTrends(new ArrayList<>());
+        }
+
+        int importedCount = 0;
+        int skippedCount = 0;
+        List<String> importedMetrics = new ArrayList<>();
+
+        for (ReportImportCandidateResponse c : candidates) {
+            if (!selectedIds.contains(c.getId())) {
+                continue;
+            }
+            if (!c.isSupported() || c.getValue() == null) {
+                skippedCount++;
+                continue;
+            }
+            String source = c.getSource();
+            String metric = c.getMetric();
+            boolean alreadyImported = healthData.getHealthTrends().stream()
+                    .anyMatch(t -> source.equals(t.getSource()) && metric.equals(t.getMetric()));
+            if (alreadyImported) {
+                skippedCount++;
+                continue;
+            }
+
+            java.time.LocalDateTime recordedAt = request.getConfirmedRecordedAt() != null
+                    ? request.getConfirmedRecordedAt()
+                    : c.getRecordedAt();
+            if (recordedAt == null) {
+                throw new BadRequestException("Measurement date is required when the report has no recorded date");
+            }
+
+            healthData.getHealthTrends().add(HealthData.HealthTrend.builder()
+                    .metric(metric)
+                    .currentValue(c.getValue())
+                    .direction("IMPORTED")
+                    .source(source)
+                    .recordedAt(recordedAt)
+                    .build());
+            importedCount++;
+            importedMetrics.add(metric);
+        }
+
+        if (importedCount > 0) {
+            healthDataRepository.save(healthData);
+        }
+
+        return ReportImportConfirmResponse.builder()
+                .reportId(report.getId())
+                .importedCount(importedCount)
+                .skippedCount(skippedCount)
+                .importedMetrics(importedMetrics)
+                .build();
     }
 }
 
