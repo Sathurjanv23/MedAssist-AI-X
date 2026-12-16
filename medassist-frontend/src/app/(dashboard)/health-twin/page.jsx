@@ -598,13 +598,10 @@ function HealthTrendsHistoryCard({ trends }) {
   const [nowMs] = useState(() => Date.now());
   const pageSize = 10;
 
-  const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
   const isInvalidDateRange = Boolean(startDate && endDate && startDate > endDate);
   const computedFrom = startDate
     ? `${startDate}T00:00:00`
-    : rangeDays != null
-    ? new Date(nowMs - rangeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 19)
-    : undefined;
+    : getRangeCutoffIso(range, nowMs);
   const computedTo = endDate ? `${endDate}T23:59:59.999999999` : undefined;
 
   const {
