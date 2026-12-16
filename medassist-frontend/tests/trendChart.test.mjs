@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, METRIC_META } from "../src/lib/trendChart.js";
+import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, getRangeCutoffIso, METRIC_META } from "../src/lib/trendChart.js";
 
 test("buildTrendChartSeries sorts chronologically and preserves zero values", () => {
   const input = [
@@ -81,4 +81,13 @@ test("formatMetricValue formats numbers with consistent precision and unit", () 
   assert.equal(formatMetricValue(8000), "8000");
   assert.equal(formatMetricValue(null, "kg"), "—");
   assert.equal(formatMetricValue(NaN, "kg"), "—");
+});
+
+test("getRangeCutoffIso computes deterministic UTC ISO boundaries", () => {
+  const now = Date.UTC(2026, 11, 16, 12, 0, 0);
+  assert.equal(getRangeCutoffIso("7d", now), "2026-12-09T12:00:00.000Z");
+  assert.equal(getRangeCutoffIso("30d", now), "2026-11-16T12:00:00.000Z");
+  assert.equal(getRangeCutoffIso("90d", now), "2026-09-17T12:00:00.000Z");
+  assert.equal(getRangeCutoffIso("all", now), undefined);
+  assert.equal(getRangeCutoffIso("invalid", now), undefined);
 });

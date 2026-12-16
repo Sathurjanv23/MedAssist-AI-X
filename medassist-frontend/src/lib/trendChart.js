@@ -66,3 +66,14 @@ export function formatMetricValue(value, unit = "") {
   const rounded = Number(value.toFixed(2));
   return unit ? `${rounded} ${unit}` : `${rounded}`;
 }
+
+/**
+ * Returns an ISO-8601 UTC cutoff timestamp for a chart range ("7d", "30d", "90d", "all"),
+ * or undefined when "all" or an unrecognized range is provided.
+ */
+export function getRangeCutoffIso(range, nowMs = Date.now()) {
+  const daysMap = { "7d": 7, "30d": 30, "90d": 90 };
+  const days = daysMap[range];
+  if (!days || !Number.isFinite(nowMs)) return undefined;
+  return new Date(nowMs - days * 86400000).toISOString();
+}
