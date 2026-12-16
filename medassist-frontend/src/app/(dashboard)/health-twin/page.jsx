@@ -6,7 +6,7 @@ import { Heart, Activity, Droplets, Brain, Moon, TrendingUp, TrendingDown, Targe
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { GlowCard, HealthScoreRing, RiskBadge, AIOrb, PageTransition, SectionHeader } from "@/components/common";
 import { healthApi } from "@/lib/api";
-import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, METRIC_META } from "@/lib/trendChart";
+import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, getRangeCutoffIso, METRIC_META } from "@/lib/trendChart";
 import { cmToInches, inchesToCm, kgToLbs, lbsToKg } from "@/lib/units";
 import { useAuthStore } from "@/store/auth.store";
 
@@ -283,10 +283,7 @@ function HealthTrendChartCard() {
   const [range, setRange] = useState("30d");
   const [nowMs] = useState(() => Date.now());
 
-  const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
-  const from = rangeDays != null
-    ? new Date(nowMs - rangeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 19)
-    : undefined;
+  const from = getRangeCutoffIso(range, nowMs);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["health-trend-chart", metric, from || ""],
