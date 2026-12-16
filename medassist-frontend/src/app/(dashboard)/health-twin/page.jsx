@@ -562,8 +562,9 @@ function HealthTrendsHistoryCard({ trends }) {
           <span>Failed to load measurement history.</span>
           <button
             type="button"
+            aria-label="Retry loading measurement history"
             onClick={() => refetch()}
-            className="px-3 py-1 rounded-md border border-border text-xs font-medium text-foreground"
+            className="min-h-[44px] px-4 py-2 rounded-md border border-border text-xs font-medium text-foreground"
           >
             Retry
           </button>
@@ -577,8 +578,9 @@ function HealthTrendsHistoryCard({ trends }) {
             <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
               <button
                 type="button"
+                aria-label="Previous page of measurement history"
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="px-3 py-1 rounded-md border border-border"
+                className="min-h-[44px] px-3 py-2 rounded-md border border-border"
               >
                 Previous
               </button>
@@ -588,8 +590,9 @@ function HealthTrendsHistoryCard({ trends }) {
             </span>
               <button
                 type="button"
+                aria-label="Next page of measurement history"
                 disabled
-                className="px-3 py-1 rounded-md border border-border disabled:opacity-40"
+                className="min-h-[44px] px-3 py-2 rounded-md border border-border disabled:opacity-40"
               >
                 Next
               </button>
