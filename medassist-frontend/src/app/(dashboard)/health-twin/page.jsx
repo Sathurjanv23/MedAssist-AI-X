@@ -354,9 +354,14 @@ function HealthTrendChartCard() {
           </button>
         </div>
       ) : series.length === 0 ? (
-        <p className="text-sm text-muted-foreground mt-4">
-          No {meta.label.toLowerCase()} measurements recorded for this period.
-        </p>
+        <div className="mt-4 rounded-lg border border-border/60 bg-background/40 p-4 text-sm text-muted-foreground space-y-1">
+          <p className="font-medium text-foreground">
+            No {meta.label.toLowerCase()} measurements recorded for this period.
+          </p>
+          <p>
+            Log a new measurement below or select a wider date range (such as 90d or All) to see your trend.
+          </p>
+        </div>
       ) : (
         <div className="mt-4 space-y-3">
           {summary && (
