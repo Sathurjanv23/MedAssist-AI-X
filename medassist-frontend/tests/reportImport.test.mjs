@@ -41,3 +41,32 @@ test("buildReportImportCandidates handles missing or empty labValues safely", ()
   assert.deepEqual(buildReportImportCandidates(null), []);
   assert.deepEqual(buildReportImportCandidates({ id: "rep-1" }), []);
 });
+
+test("buildReportImportCandidates rejects null, undefined, blank, boolean, array, and object values while preserving 0", () => {
+  const candidates = buildReportImportCandidates({
+    id: "rep-val",
+    reportDate: "2026-12-10T09:00:00Z",
+    labValues: [
+      { name: "Weight", value: null, unit: "kg" },
+      { name: "Weight", value: undefined, unit: "kg" },
+      { name: "Steps", value: "", unit: "steps" },
+      { name: "Steps", value: "   ", unit: "steps" },
+      { name: "Sleep", value: true, unit: "hrs" },
+      { name: "Sleep", value: false, unit: "hrs" },
+      { name: "Water", value: [], unit: "L" },
+      { name: "Water", value: {}, unit: "L" },
+      { name: "Steps", value: 0, unit: "steps" },
+    ],
+  });
+
+  assert.equal(candidates.length, 9);
+  for (let i = 0; i < 8; i++) {
+    assert.equal(candidates[i].supported, false, `index ${i} should be rejected`);
+    assert.equal(candidates[i].value, null, `index ${i} value should be null`);
+    assert.equal(candidates[i].selected, false);
+  }
+  assert.equal(candidates[8].supported, true);
+  assert.equal(candidates[8].value, 0);
+  assert.equal(candidates[8].unit, "steps");
+  assert.equal(candidates[8].selected, false);
+});
