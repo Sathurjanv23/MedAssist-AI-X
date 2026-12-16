@@ -360,7 +360,12 @@ function HealthTrendChartCard() {
       ) : (
         <div className="mt-4 space-y-3">
           {summary && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Based on {summary.count} {summary.count === 1 ? "measurement" : "measurements"}
+                {range === "all" ? " across all recorded history" : ` in the last ${range.replace("d", " days")}`}.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Latest</p>
                 <p className="font-semibold text-foreground">{summary.latest}{meta.unit ? ` ${meta.unit}` : ""}</p>
@@ -380,6 +385,7 @@ function HealthTrendChartCard() {
               <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                 <p className="text-muted-foreground">Max</p>
                 <p className="font-semibold text-foreground">{summary.max}{meta.unit ? ` ${meta.unit}` : ""}</p>
+              </div>
               </div>
             </div>
           )}
