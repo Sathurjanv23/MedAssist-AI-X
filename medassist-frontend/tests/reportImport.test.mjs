@@ -103,3 +103,33 @@ test("buildReportImportCandidates converts mL->L, m->cm, minutes->hrs and reject
   assert.equal(candidates[4].supported, false);
   assert.equal(candidates[4].selected, false);
 });
+
+test("buildReportImportCandidates rejects 0 weight/height, fractional steps, missing report.id, and preserves 1 mL precision", () => {
+  assert.deepEqual(
+    buildReportImportCandidates({ labValues: [{ name: "Weight", value: 70, unit: "kg" }] }),
+    []
+  );
+
+  const candidates = buildReportImportCandidates({
+    id: "rep-prec",
+    reportDate: "not-a-date",
+    labValues: [
+      { name: "Weight", value: 0, unit: "kg" },
+      { name: "Height", value: 0, unit: "cm" },
+      { name: "Steps", value: 1234.5, unit: "steps" },
+      { name: "Water", value: 1, unit: "mL" },
+      { name: "Water", value: 0, unit: "L" },
+    ],
+  });
+
+  assert.equal(candidates.length, 5);
+  assert.equal(candidates[0].supported, false);
+  assert.equal(candidates[1].supported, false);
+  assert.equal(candidates[2].supported, false);
+  assert.equal(candidates[3].supported, true);
+  assert.equal(candidates[3].value, 0.001);
+  assert.equal(candidates[3].unit, "L");
+  assert.equal(candidates[3].recordedAt, null);
+  assert.equal(candidates[4].supported, true);
+  assert.equal(candidates[4].value, 0);
+});
