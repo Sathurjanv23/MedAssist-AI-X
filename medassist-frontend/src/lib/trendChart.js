@@ -32,3 +32,27 @@ export function buildTrendChartSeries(trends, metric) {
     })
     .sort((a, b) => a.ts - b.ts);
 }
+
+/**
+ * Computes summary statistics (latest, first/previous, delta, min, max, count)
+ * for a chronologically sorted trend series returned by buildTrendChartSeries.
+ */
+export function summarizeTrendSeries(series) {
+  if (!Array.isArray(series) || series.length === 0) return null;
+  const first = series[0].value;
+  const latest = series[series.length - 1].value;
+  let min = first;
+  let max = first;
+  for (const point of series) {
+    if (point.value < min) min = point.value;
+    if (point.value > max) max = point.value;
+  }
+  return {
+    latest,
+    first,
+    delta: Number((latest - first).toFixed(2)),
+    min,
+    max,
+    count: series.length,
+  };
+}

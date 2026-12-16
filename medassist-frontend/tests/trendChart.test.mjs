@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildTrendChartSeries, METRIC_META } from "../src/lib/trendChart.js";
+import { buildTrendChartSeries, summarizeTrendSeries, METRIC_META } from "../src/lib/trendChart.js";
 
 test("buildTrendChartSeries sorts chronologically and preserves zero values", () => {
   const input = [
@@ -43,4 +43,33 @@ test("buildTrendChartSeries handles empty input and single observation", () => {
   );
   assert.equal(single.length, 1);
   assert.equal(single[0].value, 7.5);
+});
+
+test("summarizeTrendSeries computes latest, first, delta, min, max, and count", () => {
+  assert.equal(summarizeTrendSeries([]), null);
+  assert.equal(summarizeTrendSeries(null), null);
+
+  const single = summarizeTrendSeries([{ value: 0 }]);
+  assert.deepEqual(single, {
+    latest: 0,
+    first: 0,
+    delta: 0,
+    min: 0,
+    max: 0,
+    count: 1,
+  });
+
+  const multi = summarizeTrendSeries([
+    { value: 70.2 },
+    { value: 69.5 },
+    { value: 71.0 },
+  ]);
+  assert.deepEqual(multi, {
+    latest: 71.0,
+    first: 70.2,
+    delta: 0.8,
+    min: 69.5,
+    max: 71.0,
+    count: 3,
+  });
 });
