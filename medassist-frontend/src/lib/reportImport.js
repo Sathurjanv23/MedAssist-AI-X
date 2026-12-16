@@ -83,23 +83,58 @@ export function buildReportImportCandidates(report) {
     }
 
     let normalizedValue = rawNum;
-    let normalizedUnit = rawUnit;
-    if (targetMetric === "weight_kg" && (rawUnit === "lb" || rawUnit === "lbs")) {
-      normalizedValue = Number(lbsToKg(rawNum));
-      normalizedUnit = "kg";
-    } else if (targetMetric === "height_cm" && (rawUnit === "in" || rawUnit === "inch" || rawUnit === "inches")) {
-      normalizedValue = Number(inchesToCm(rawNum));
-      normalizedUnit = "cm";
-    } else if (targetMetric === "weight_kg") {
-      normalizedUnit = "kg";
+    let normalizedUnit = null;
+    if (targetMetric === "weight_kg") {
+      if (rawUnit === "kg" || rawUnit === "kgs" || rawUnit === "kilogram" || rawUnit === "kilograms") {
+        normalizedUnit = "kg";
+      } else if (rawUnit === "lb" || rawUnit === "lbs" || rawUnit === "pound" || rawUnit === "pounds") {
+        normalizedValue = Number(lbsToKg(rawNum));
+        normalizedUnit = "kg";
+      }
     } else if (targetMetric === "height_cm") {
-      normalizedUnit = "cm";
+      if (rawUnit === "cm" || rawUnit === "centimetre" || rawUnit === "centimetres" || rawUnit === "centimeter" || rawUnit === "centimeters") {
+        normalizedUnit = "cm";
+      } else if (rawUnit === "m" || rawUnit === "metre" || rawUnit === "metres" || rawUnit === "meter" || rawUnit === "meters") {
+        normalizedValue = rawNum * 100;
+        normalizedUnit = "cm";
+      } else if (rawUnit === "in" || rawUnit === "inch" || rawUnit === "inches") {
+        normalizedValue = Number(inchesToCm(rawNum));
+        normalizedUnit = "cm";
+      }
     } else if (targetMetric === "sleep_hours") {
-      normalizedUnit = "hrs";
+      if (rawUnit === "hr" || rawUnit === "hrs" || rawUnit === "hour" || rawUnit === "hours" || rawUnit === "h") {
+        normalizedUnit = "hrs";
+      } else if (rawUnit === "min" || rawUnit === "mins" || rawUnit === "minute" || rawUnit === "minutes") {
+        normalizedValue = rawNum / 60;
+        normalizedUnit = "hrs";
+      }
     } else if (targetMetric === "daily_steps") {
-      normalizedUnit = "steps";
+      if (rawUnit === "step" || rawUnit === "steps" || rawUnit === "count") {
+        normalizedUnit = "steps";
+      }
     } else if (targetMetric === "water_litres") {
-      normalizedUnit = "L";
+      if (rawUnit === "l" || rawUnit === "litre" || rawUnit === "litres" || rawUnit === "liter" || rawUnit === "liters") {
+        normalizedUnit = "L";
+      } else if (rawUnit === "ml" || rawUnit === "millilitre" || rawUnit === "millilitres" || rawUnit === "milliliter" || rawUnit === "milliliters") {
+        normalizedValue = rawNum / 1000;
+        normalizedUnit = "L";
+      }
+    }
+
+    if (!normalizedUnit || !Number.isFinite(normalizedValue)) {
+      candidates.push({
+        id: `${report.id || "report"}-${i}`,
+        name: item.name || targetMetric,
+        metric: targetMetric,
+        value: null,
+        unit: item.unit || "",
+        recordedAt,
+        source: `report:${report.id || "unknown"}`,
+        supported: false,
+        reason: rawUnit ? `Unsupported unit "${item.unit}" for ${targetMetric}` : `Missing unit for ${targetMetric}`,
+        selected: false,
+      });
+      continue;
     }
 
     candidates.push({
