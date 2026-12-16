@@ -6,6 +6,7 @@ import { Heart, Activity, Droplets, Brain, Moon, TrendingUp, TrendingDown, Targe
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { GlowCard, HealthScoreRing, RiskBadge, AIOrb, PageTransition, SectionHeader } from "@/components/common";
 import { healthApi } from "@/lib/api";
+import { buildTrendChartSeries, METRIC_META } from "@/lib/trendChart";
 import { cmToInches, inchesToCm, kgToLbs, lbsToKg } from "@/lib/units";
 import { useAuthStore } from "@/store/auth.store";
 
@@ -253,6 +254,7 @@ export default function HealthTwinPage() {
 
         <ManualHealthObservationCard />
         <BodyMetricsEntryCard bodyMetrics={twinData?.bodyMetrics} />
+        <HealthTrendChartCard />
         <HealthTrendsHistoryCard trends={twinData?.trends || twinData?.healthTrends || []} />
       </div>
     </PageTransition>
@@ -273,6 +275,140 @@ function WellnessDimensionCard({ data, delay }) {
         <motion.div initial={{ width: 0 }} animate={{ width: `${data.score}%` }} transition={{ duration: 1, delay: delay + 0.3 }} className="h-full rounded-full" style={{ background: data.color }} />
       </div>
     </motion.div>
+  );
+}
+
+function HealthTrendChartCard() {
+  const [metric, setMetric] = useState("sleep_hours");
+  const [range, setRange] = useState("30d");
+  const [nowMs] = useState(() => Date.now());
+
+  const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "90d" ? 90 : null;
+  const from = rangeDays != null
+    ? new Date(nowMs - rangeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 19)
+    : undefined;
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["health-trend-chart", metric, from || ""],
+    queryFn: () => healthApi.getHealthTrendsPage({ metric, from, page: 0, size: 100 }),
+    retry: 1,
+  });
+
+  const series = buildTrendChartSeries(data?.items || [], metric);
+  const meta = METRIC_META[metric] || { label: metric, unit: "" };
+
+  return (
+    <GlowCard delay={0.31} glowColor="cyan" className="lg:col-span-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionHeader
+          title={`${meta.label} Trend`}
+          subtitle={meta.unit ? `Measured in ${meta.unit}` : "Measurement history"}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Select chart metric"
+            value={metric}
+            onChange={(e) => setMetric(e.target.value)}
+            className="min-h-[44px] px-3 py-2 rounded-md text-xs bg-background border border-border text-foreground"
+          >
+            <option value="sleep_hours">Sleep (hrs)</option>
+            <option value="daily_steps">Daily Steps</option>
+            <option value="water_litres">Water Intake (L)</option>
+            <option value="weight_kg">Weight (kg)</option>
+            <option value="height_cm">Height (cm)</option>
+          </select>
+          {["7d", "30d", "90d", "all"].map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={range === r}
+              onClick={() => setRange(r)}
+              className={`min-h-[44px] px-3 py-2 rounded-md text-xs font-medium border ${
+                range === r
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background text-muted-foreground border-border"
+              }`}
+            >
+              {r === "all" ? "All" : r.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>Loading chart...</span>
+        </div>
+      ) : isError ? (
+        <div className="mt-4 flex items-center justify-between gap-3 text-sm text-destructive">
+          <span>Failed to load chart data.</span>
+          <button
+            type="button"
+            aria-label="Retry loading chart data"
+            onClick={() => refetch()}
+            className="min-h-[44px] px-4 py-2 rounded-md border border-border text-xs font-medium text-foreground"
+          >
+            Retry
+          </button>
+        </div>
+      ) : series.length === 0 ? (
+        <p className="text-sm text-muted-foreground mt-4">
+          No {meta.label.toLowerCase()} measurements recorded for this period.
+        </p>
+      ) : (
+        <div className="mt-4 space-y-3">
+          <div className="w-full h-56" role="img" aria-label={`${meta.label} trend chart`}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={series}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="dateLabel" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip
+                  formatter={(val) => [`${val}${meta.unit ? ` ${meta.unit}` : ""}`, meta.label]}
+                  contentStyle={{
+                    background: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: "8px",
+                    fontSize: "12px",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#06b6d4"
+                  fill="#06b6d4"
+                  fillOpacity={0.2}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer font-medium text-foreground">
+              View data table ({series.length} points)
+            </summary>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="py-1 pr-3">Date</th>
+                    <th className="py-1">{meta.label}{meta.unit ? ` (${meta.unit})` : ""}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {series.map((pt, idx) => (
+                    <tr key={`${pt.recordedAt}-${idx}`} className="border-b border-border/50">
+                      <td className="py-1 pr-3">{pt.dateLabel}</td>
+                      <td className="py-1 font-medium text-foreground">{pt.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      )}
+    </GlowCard>
   );
 }
 
