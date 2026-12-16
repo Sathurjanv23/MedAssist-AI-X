@@ -1,7 +1,11 @@
 package com.medassist.health.controller;
 
+import java.util.List;
 import com.medassist.common.response.ApiResponse;
+import com.medassist.health.dto.request.ReportImportConfirmRequest;
 import com.medassist.health.dto.response.HealthTwinResponse;
+import com.medassist.health.dto.response.ReportImportCandidateResponse;
+import com.medassist.health.dto.response.ReportImportConfirmResponse;
 import com.medassist.user.dto.response.UserResponse;
 import com.medassist.health.model.HealthData;
 import com.medassist.health.service.HealthService;
@@ -77,6 +81,24 @@ public class HealthController {
         UserResponse user = userService.getCurrentUser(userDetails.getUsername());
         healthService.recalculateHealthScore(user.getId());
         return ResponseEntity.ok(ApiResponse.success("Health score recalculated"));
+    }
+
+    @GetMapping("/reports/{reportId}/import-preview")
+    public ResponseEntity<ApiResponse<List<ReportImportCandidateResponse>>> previewReportImport(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable String reportId) {
+        UserResponse user = userService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(ApiResponse.success(healthService.previewReportImport(user.getId(), reportId)));
+    }
+
+    @PostMapping("/reports/{reportId}/import-confirm")
+    public ResponseEntity<ApiResponse<ReportImportConfirmResponse>> confirmReportImport(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable String reportId,
+            @jakarta.validation.Valid @RequestBody ReportImportConfirmRequest request) {
+        UserResponse user = userService.getCurrentUser(userDetails.getUsername());
+        return ResponseEntity.ok(ApiResponse.success(
+                healthService.confirmReportImport(user.getId(), reportId, request)));
     }
 }
 
