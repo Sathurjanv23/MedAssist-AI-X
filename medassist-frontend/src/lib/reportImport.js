@@ -35,19 +35,18 @@ function parseValidTimestamp(raw) {
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
-  if (dateMatch) {
-    const year = Number(dateMatch[1]);
-    const month = Number(dateMatch[2]);
-    const day = Number(dateMatch[3]);
-    const check = new Date(Date.UTC(year, month - 1, day));
-    if (
-      check.getUTCFullYear() !== year ||
-      check.getUTCMonth() !== month - 1 ||
-      check.getUTCDate() !== day
-    ) {
-      return null;
-    }
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(trimmed);
+  if (!dateMatch) return null;
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const day = Number(dateMatch[3]);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
   }
   const ms = Date.parse(trimmed);
   return Number.isFinite(ms) ? trimmed : null;
@@ -78,13 +77,16 @@ export function buildReportImportCandidates(report) {
 
     if (!targetMetric) {
       candidates.push({
-        id: `${report.id || "report"}-${i}`,
+        id: `${reportId}-${i}`,
         name: item.name || item.metric || "Unknown",
         metric: null,
         value: Number.isFinite(rawNum) ? rawNum : null,
         unit: item.unit || "",
+        rawValue: item.value ?? null,
+        rawUnit: item.unit || "",
         recordedAt,
-        source: `report:${report.id || "unknown"}`,
+        dateNeedsReview,
+        source: `report:${reportId}`,
         supported: false,
         reason: "Not a supported Health Twin metric",
         selected: false,
@@ -94,13 +96,16 @@ export function buildReportImportCandidates(report) {
 
     if (!Number.isFinite(rawNum) || rawNum < 0) {
       candidates.push({
-        id: `${report.id || "report"}-${i}`,
+        id: `${reportId}-${i}`,
         name: item.name || targetMetric,
         metric: targetMetric,
         value: null,
         unit: item.unit || "",
+        rawValue: item.value ?? null,
+        rawUnit: item.unit || "",
         recordedAt,
-        source: `report:${report.id || "unknown"}`,
+        dateNeedsReview,
+        source: `report:${reportId}`,
         supported: false,
         reason: "Invalid or negative measurement value",
         selected: false,
@@ -149,13 +154,16 @@ export function buildReportImportCandidates(report) {
 
     if (!normalizedUnit || !Number.isFinite(normalizedValue)) {
       candidates.push({
-        id: `${report.id || "report"}-${i}`,
+        id: `${reportId}-${i}`,
         name: item.name || targetMetric,
         metric: targetMetric,
         value: null,
         unit: item.unit || "",
+        rawValue: item.value ?? null,
+        rawUnit: item.unit || "",
         recordedAt,
-        source: `report:${report.id || "unknown"}`,
+        dateNeedsReview,
+        source: `report:${reportId}`,
         supported: false,
         reason: rawUnit ? `Unsupported unit "${item.unit}" for ${targetMetric}` : `Missing unit for ${targetMetric}`,
         selected: false,
