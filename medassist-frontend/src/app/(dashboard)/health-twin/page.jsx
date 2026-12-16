@@ -334,9 +334,13 @@ function HealthTrendChartCard() {
       </div>
 
       {isLoading ? (
-        <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          <span>Loading chart...</span>
+        <div className="mt-4 space-y-3" role="status" aria-live="polite" aria-label="Loading chart data">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-14 rounded-lg bg-muted/40 animate-pulse" />
+            ))}
+          </div>
+          <div className="h-56 w-full rounded-lg bg-muted/40 animate-pulse" />
         </div>
       ) : isError ? (
         <div className="mt-4 flex items-center justify-between gap-3 text-sm text-destructive">
