@@ -30,6 +30,7 @@
         <commons.io.version>2.17.0</commons.io.version>
         <mapstruct.version>1.6.2</mapstruct.version>
         <lombok.mapstruct.binding.version>0.2.0</lombok.mapstruct.binding.version>
+        <maven-checkstyle-plugin.version>3.5.0</maven-checkstyle-plugin.version>
         <bucket4j.version>8.10.1</bucket4j.version>
         <flapdoodle.embed.mongo.version>4.11.0</flapdoodle.embed.mongo.version>
     </properties>
@@ -330,6 +331,19 @@
                         <arg>-Xlint:fallthrough</arg>
                         <arg>-Xlint:rawtypes</arg>
                     </compilerArgs>
+                </configuration>
+            </plugin>
+
+            <!-- Checkstyle — static analysis for import hygiene & correctness -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${maven-checkstyle-plugin.version}</version>
+                <configuration>
+                    <configLocation>config/checkstyle/checkstyle.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <failsOnError>true</failsOnError>
+                    <violationSeverity>error</violationSeverity>
                 </configuration>
             </plugin>
 
