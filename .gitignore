@@ -29,3 +29,5 @@ yarn-error.log*
 Thumbs.db
 *.log
 admin_curl.html
+compile_output.txt
+maven.log
