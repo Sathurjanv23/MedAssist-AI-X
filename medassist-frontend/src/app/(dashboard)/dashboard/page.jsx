@@ -2,8 +2,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Pill, FileText, Activity, Zap, TrendingUp, Plus, AlertTriangle, CheckCircle2, Loader2, Database, } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { ArrowRight, Pill, FileText, Activity, Zap, TrendingUp, Plus, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { GlowCard, RiskBadge, AIOrb, HealthScoreRing, PageTransition, SectionHeader } from "@/components/common";
 import { useAuthStore } from "@/store/auth.store";
 import { healthApi, reportsApi, medicinesApi, timelineApi } from "@/lib/api";

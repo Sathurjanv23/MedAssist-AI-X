@@ -2,13 +2,12 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Heart, Activity, Droplets, Brain, Moon, TrendingUp, TrendingDown, Target, Shield, Apple, Dumbbell, Loader2, Database } from "lucide-react";
+import { Heart, Activity, Droplets, Brain, Moon, Target, Shield, Apple, Dumbbell, Loader2, Database } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { GlowCard, HealthScoreRing, RiskBadge, AIOrb, PageTransition, SectionHeader } from "@/components/common";
 import { healthApi } from "@/lib/api";
 import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, getRangeCutoffIso, METRIC_META } from "@/lib/trendChart";
 import { cmToInches, inchesToCm, kgToLbs, lbsToKg } from "@/lib/units";
-import { useAuthStore } from "@/store/auth.store";
 
 const lifestyleIcons = {
   Nutrition: Apple,
@@ -29,9 +28,7 @@ const lifestyleColors = {
 };
 
 export default function HealthTwinPage() {
-  const { user } = useAuthStore();
-  
-  const { data: twinData, isLoading, error } = useQuery({
+  const { data: twinData, isLoading } = useQuery({
     queryKey: ["health-twin"],
     queryFn: healthApi.getHealthTwin,
     retry: 1,
@@ -86,7 +83,7 @@ export default function HealthTwinPage() {
     );
   }
 
-  const { healthScore, riskLevel, lifestyleScore, lifestyleScores, riskIndicators, bodyMetrics, aiInsights, recommendations } = twinData;
+  const { healthScore, riskLevel, lifestyleScore, lifestyleScores, riskIndicators, bodyMetrics, recommendations } = twinData;
 
   const lifestyleArray = lifestyleScores && typeof lifestyleScores === "object"
     ? Object.entries(lifestyleScores).map(([key, value]) => ({
@@ -588,7 +585,7 @@ function ManualHealthObservationCard() {
   );
 }
 
-function HealthTrendsHistoryCard({ trends }) {
+function HealthTrendsHistoryCard() {
   const [range, setRange] = useState("all");
   const [metricFilter, setMetricFilter] = useState("all");
   const [startDate, setStartDate] = useState("");
