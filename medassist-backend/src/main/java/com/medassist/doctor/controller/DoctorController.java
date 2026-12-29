@@ -1,13 +1,9 @@
 package com.medassist.doctor.controller;
 
 import com.medassist.common.response.ApiResponse;
-import com.medassist.user.dto.response.UserResponse;
 import com.medassist.doctor.model.Consultation;
 import com.medassist.doctor.model.Doctor;
-import com.medassist.doctor.repository.ConsultationRepository;
-import com.medassist.doctor.repository.DoctorRepository;
-import com.medassist.user.repository.UserRepository;
-import com.medassist.user.service.UserService;
+import com.medassist.doctor.service.DoctorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,8 +18,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
-
 @RestController
 @RequestMapping("/api/doctor")
 @RequiredArgsConstructor
@@ -31,9 +25,7 @@ import java.time.LocalDateTime;
 @Tag(name = "Doctor Portal", description = "Doctor profile and patient management")
 public class DoctorController {
 
-    private final DoctorRepository doctorRepository;
-    private final ConsultationRepository consultationRepository;
-    private final UserService userService;
+    private final DoctorService doctorService;
 
     @PostMapping("/profile")
     @Operation(summary = "Create or update doctor profile")
@@ -41,17 +33,10 @@ public class DoctorController {
     public ResponseEntity<ApiResponse<Doctor>> upsertDoctorProfile(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestBody Doctor doctorProfile) {
-        UserResponse user = userService.getCurrentUser(userDetails.getUsername());
-        doctorProfile.setUserId(user.getId());
-
-        Doctor existing = doctorRepository.findByUserId(user.getId()).orElse(null);
-        if (existing != null) {
-            doctorProfile.setId(existing.getId());
-        }
-
-        Doctor saved = doctorRepository.save(doctorProfile);
-        return ResponseEntity.status(existing == null ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(ApiResponse.success("Doctor profile saved", saved));
+        DoctorService.UpsertDoctorResult result = doctorService.upsertDoctorProfile(
+                userDetails.getUsername(), doctorProfile);
+        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(ApiResponse.success("Doctor profile saved", result.doctor()));
     }
 
     @GetMapping("/profile")
@@ -59,9 +44,7 @@ public class DoctorController {
     @PreAuthorize("hasAnyRole('DOCTOR', 'ADMIN')")
     public ResponseEntity<ApiResponse<Doctor>> getDoctorProfile(
             @AuthenticationPrincipal UserDetails userDetails) {
-        UserResponse user = userService.getCurrentUser(userDetails.getUsername());
-        Doctor doctor = doctorRepository.findByUserId(user.getId())
-                .orElse(null);
+        Doctor doctor = doctorService.getDoctorProfile(userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success(doctor));
     }
 
@@ -72,12 +55,9 @@ public class DoctorController {
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        UserResponse user = userService.getCurrentUser(userDetails.getUsername());
-        Doctor doctor = doctorRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Doctor profile not found"));
-        Page<Consultation> consultations = consultationRepository
-                .findByDoctorIdOrderByScheduledAtDesc(doctor.getId(),
-                        PageRequest.of(page, size, Sort.by("scheduledAt").descending()));
+        Page<Consultation> consultations = doctorService.getConsultations(
+                userDetails.getUsername(),
+                PageRequest.of(page, size, Sort.by("scheduledAt").descending()));
         return ResponseEntity.ok(ApiResponse.success(consultations));
     }
 
@@ -87,13 +67,8 @@ public class DoctorController {
     public ResponseEntity<ApiResponse<Consultation>> createConsultation(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestBody Consultation consultation) {
-        UserResponse user = userService.getCurrentUser(userDetails.getUsername());
-        Doctor doctor = doctorRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Doctor profile not found"));
-        consultation.setDoctorId(doctor.getId());
-        Consultation saved = consultationRepository.save(consultation);
+        Consultation saved = doctorService.createConsultation(userDetails.getUsername(), consultation);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Consultation created", saved));
     }
 }
-
