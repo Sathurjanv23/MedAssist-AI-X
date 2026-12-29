@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MedAssist AI X — Frontend Architecture
 
-## Getting Started
+Next.js 16 (App Router) + React 19 + Tailwind CSS 4 web application for MedAssist AI X.
 
-First, run the development server:
+## Folder Architecture & Feature Boundaries
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+medassist-frontend/
+├── public/                      # Static assets & PWA manifest
+├── src/
+│   ├── app/                     # Next.js App Router routes and layouts
+│   │   ├── (auth)/              # Unauthenticated auth flows (login, register, recovery, verification)
+│   │   ├── (dashboard)/         # Authenticated patient, doctor, and admin workspaces
+│   │   ├── layout.jsx           # Root HTML layout & metadata
+│   │   ├── page.jsx             # Landing page
+│   │   └── providers.jsx        # QueryClient, ThemeProvider, and global providers
+│   ├── components/
+│   │   ├── common/              # Shared stateless UI primitives (barrel: index.jsx)
+│   │   └── layout/              # Application shell components (Sidebar, TopNav; barrel: index.js)
+│   ├── lib/                     # Pure domain helpers & API clients (barrel: index.js)
+│   │   ├── api-client.js        # Axios instance with JWT interceptor and token helpers
+│   │   ├── api.js               # Typed domain API wrappers
+│   │   ├── reportImport.js      # Report lab measurement import & unit normalization
+│   │   ├── trendChart.js        # Health trend series transformation & summary helpers
+│   │   ├── units.js             # Metric/imperial unit conversion utilities
+│   │   └── utils.js             # Formatting, BMI, risk badges, class merging
+│   ├── store/                   # Client state stores (Zustand)
+│   └── proxy.js                 # Auth route protection proxy
+└── tests/                       # Node native test runner unit tests (*.test.mjs)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Import Conventions & Dependency Direction
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Imports follow a strict one-way dependency hierarchy:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+src/app/**  ──▶  src/components/**  ──▶  src/store/**  ──▶  src/lib/**
+```
 
-## Learn More
+- Always use `@/` path aliases (`@/components/...`, `@/lib/...`, `@/store/...`) for cross-directory imports.
+- `src/lib/*` modules must remain framework-agnostic (no imports from `src/app/*` or `src/components/*`).
+- `src/store/*` modules must not import UI components or route modules.
+- `src/components/*` modules must not import from `src/app/*`.
 
-To learn more about Next.js, take a look at the following resources:
+These invariants are enforced automatically by `tests/architecture-boundaries.test.mjs`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Local Commands
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
+```
