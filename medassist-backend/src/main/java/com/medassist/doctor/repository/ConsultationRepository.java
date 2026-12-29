@@ -25,4 +25,3 @@ public interface ConsultationRepository extends MongoRepository<Consultation, St
 
     long countByDoctorId(String doctorId);
 }
-
