@@ -1,7 +1,19 @@
-# Environment variables
+# Environment variables & secrets
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+medassist-backend/data/uploads/
+medassist-backend/docker/nginx/ssl/*.key
+medassist-backend/docker/nginx/ssl/*.pem
 
 # Node.js
 **/node_modules/

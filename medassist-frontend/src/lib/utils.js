@@ -73,8 +73,7 @@ export function getRiskColor(risk) {
 export function getHealthGrade(score) {
   if (score >= 90)
     return { grade: "Excellent", color: "text-emerald-400", description: "Outstanding health" };
-  if (score >= 75)
-    return { grade: "Good", color: "text-cyan-400", description: "Well maintained" };
+  if (score >= 75) return { grade: "Good", color: "text-cyan-400", description: "Well maintained" };
   if (score >= 60)
     return { grade: "Fair", color: "text-amber-400", description: "Room for improvement" };
   return { grade: "Poor", color: "text-red-400", description: "Needs attention" };
@@ -85,7 +84,10 @@ export function getHealthGrade(score) {
  * @returns {string}
  */
 export function slugify(text) {
-  return text.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]+/g, "");
+  return text
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "");
 }
 
 /**

@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildTrendChartSeries, summarizeTrendSeries, formatMetricValue, getRangeCutoffIso, METRIC_META } from "../src/lib/trendChart.js";
+import {
+  buildTrendChartSeries,
+  summarizeTrendSeries,
+  formatMetricValue,
+  getRangeCutoffIso,
+  METRIC_META,
+} from "../src/lib/trendChart.js";
 
 test("buildTrendChartSeries sorts chronologically and preserves zero values", () => {
   const input = [
@@ -24,7 +30,11 @@ test("buildTrendChartSeries excludes missing, null, empty, and invalid timestamp
     { metric: "weight_kg", currentValue: 72, recordedAt: "" },
     { metric: "weight_kg", currentValue: 73, recordedAt: "not-a-date" },
     { metric: "weight_kg", currentValue: Number.NaN, recordedAt: "2026-12-10T10:00:00Z" },
-    { metric: "weight_kg", currentValue: Number.POSITIVE_INFINITY, recordedAt: "2026-12-10T10:00:00Z" },
+    {
+      metric: "weight_kg",
+      currentValue: Number.POSITIVE_INFINITY,
+      recordedAt: "2026-12-10T10:00:00Z",
+    },
     { metric: "weight_kg", currentValue: 74.5, recordedAt: "2026-12-12T08:30:00Z" },
   ];
 
@@ -59,11 +69,7 @@ test("summarizeTrendSeries computes latest, first, delta, min, max, and count", 
     count: 1,
   });
 
-  const multi = summarizeTrendSeries([
-    { value: 70.2 },
-    { value: 69.5 },
-    { value: 71.0 },
-  ]);
+  const multi = summarizeTrendSeries([{ value: 70.2 }, { value: 69.5 }, { value: 71.0 }]);
   assert.deepEqual(multi, {
     latest: 71.0,
     first: 70.2,
