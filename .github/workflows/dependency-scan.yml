@@ -1,0 +1,79 @@
+name: MedAssist Dependency Security Scan
+
+on:
+  push:
+    branches: [ main, dev ]
+    paths:
+      - 'medassist-backend/pom.xml'
+      - 'medassist-frontend/package.json'
+      - 'medassist-frontend/package-lock.json'
+      - 'medassist-backend/docker/ocr-service/requirements.txt'
+      - '.github/workflows/dependency-scan.yml'
+  pull_request:
+    branches: [ main, dev ]
+    paths:
+      - 'medassist-backend/pom.xml'
+      - 'medassist-frontend/package.json'
+      - 'medassist-frontend/package-lock.json'
+      - 'medassist-backend/docker/ocr-service/requirements.txt'
+      - '.github/workflows/dependency-scan.yml'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm-audit:
+    name: Frontend npm Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: medassist-frontend/package-lock.json
+
+      - name: Run npm audit (high & critical)
+        working-directory: medassist-frontend
+        run: npm audit --audit-level=high
+
+  trivy-fs-scan:
+    name: Trivy Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 & Maven Cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Populate Local Maven Cache
+        working-directory: medassist-backend
+        run: mvn -B -ntp dependency:resolve
+
+      - name: Run Trivy filesystem vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln'
+          severity: 'CRITICAL,HIGH'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: true
