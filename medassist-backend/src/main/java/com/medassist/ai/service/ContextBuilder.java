@@ -4,7 +4,6 @@ import com.medassist.ai.model.AiChat;
 import com.medassist.ai.model.OllamaModels;
 import com.medassist.health.model.HealthData;
 import com.medassist.user.model.MedicalProfile;
-import com.medassist.user.model.User;
 import com.medassist.health.repository.HealthDataRepository;
 import com.medassist.user.repository.MedicalProfileRepository;
 import com.medassist.user.repository.UserRepository;
