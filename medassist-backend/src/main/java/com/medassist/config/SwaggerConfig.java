@@ -37,8 +37,10 @@ public class SwaggerConfig {
         return new Info()
                 .title("MedAssist AI X API")
                 .description("Your Personal AI Healthcare Operating System — REST API Documentation\n\n" +
-                             "**Authentication:** Use the /api/auth/login endpoint to get a JWT token, " +
-                             "then click 'Authorize' and enter: `Bearer <your-token>`")
+                             "**Authentication:** Use `POST /api/auth/login` to obtain a JWT access token, " +
+                             "then click **Authorize** and enter your token.\n\n" +
+                             "**Medical Disclaimer:** AI-assisted outputs are educational and informational only " +
+                             "and do not replace professional medical diagnosis or clinical care.")
                 .version("1.0.0")
                 .contact(new Contact()
                         .name("MedAssist AI X Team")
