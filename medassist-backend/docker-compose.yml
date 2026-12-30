@@ -31,6 +31,13 @@ services:
         condition: service_healthy
     networks:
       - medassist-network
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
@@ -106,6 +113,13 @@ services:
     container_name: medassist-ocr
     ports:
       - "5001:5001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     networks:
       - medassist-network
     restart: unless-stopped
@@ -123,6 +137,10 @@ services:
       NEXT_PUBLIC_WS_URL: ws://localhost:8080/ws
     depends_on:
       - backend
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     networks:
       - medassist-network
     restart: unless-stopped
