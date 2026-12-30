@@ -48,10 +48,6 @@ jobs:
         working-directory: medassist-frontend
         run: npm run lint
 
-      - name: Typecheck
-        working-directory: medassist-frontend
-        run: npm run typecheck
-
       - name: Unit Tests
         working-directory: medassist-frontend
         run: npm test
@@ -59,3 +55,7 @@ jobs:
       - name: Production Build
         working-directory: medassist-frontend
         run: npm run build
+
+      - name: Typecheck
+        working-directory: medassist-frontend
+        run: npm run typecheck
