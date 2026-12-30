@@ -56,6 +56,17 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Set up JDK 17 & Maven Cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Populate Local Maven Cache
+        working-directory: medassist-backend
+        run: mvn -B -ntp dependency:resolve
+
       - name: Run Trivy filesystem vulnerability scan
         uses: aquasecurity/trivy-action@master
         with:
