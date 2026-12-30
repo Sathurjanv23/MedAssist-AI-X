@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Phone, FileText, Droplets, Heart, Activity, ArrowRight, Printer, ShieldAlert, Loader2 } from "lucide-react";
-import { PageTransition, SectionHeader } from "@/components/common";
+import { PageTransition } from "@/components/common";
 import { profileApi } from "@/lib/api";
 import { useAuthStore } from "@/store/auth.store";
 
