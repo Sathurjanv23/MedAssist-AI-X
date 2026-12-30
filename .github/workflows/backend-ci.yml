@@ -13,10 +13,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: backend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build & Test Backend
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       mongodb:
         image: mongo:7.0
@@ -34,15 +39,21 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build & Test with Maven
+      - name: Verify Formatting & Static Analysis
+        working-directory: medassist-backend
         run: |
-          cd medassist-backend
+          mvn -B -ntp checkstyle:check spotless:check
+
+      - name: Build, Test & Package with Maven
+        working-directory: medassist-backend
+        run: |
           set +e
           for attempt in 1 2 3; do
             mvn -B -ntp test -Dspring.autoconfigure.exclude=de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongoAutoConfiguration -Dspring.data.mongodb.uri=mongodb://localhost:27017/medassist_test 2>&1 | tee maven.log
             status=${PIPESTATUS[0]}
             if [ "$status" -eq 0 ]; then
-              exit 0
+              mvn -B -ntp package -DskipTests
+              exit $?
             fi
             if grep -qE "status code: 429|Too Many Requests" maven.log && [ "$attempt" -lt 3 ]; then
               echo "Transient Maven Central HTTP 429 detected on attempt $attempt; retrying after $((attempt * 10))s..."
@@ -51,3 +62,12 @@ jobs:
             fi
             exit "$status"
           done
+
+      - name: Upload Surefire Test Reports on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-surefire-reports
+          path: medassist-backend/target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 7
