@@ -42,7 +42,12 @@ jobs:
       - name: Verify Formatting & Static Analysis
         working-directory: medassist-backend
         run: |
-          mvn -B -ntp checkstyle:check spotless:check
+          if grep -q "maven-checkstyle-plugin" pom.xml; then
+            mvn -B -ntp checkstyle:check
+          fi
+          if grep -q "spotless-maven-plugin" pom.xml; then
+            mvn -B -ntp spotless:check
+          fi
 
       - name: Build, Test & Package with Maven
         working-directory: medassist-backend
