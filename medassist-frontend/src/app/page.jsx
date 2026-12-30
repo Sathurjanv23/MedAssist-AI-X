@@ -83,7 +83,7 @@ export default function LandingPage() {
     });
     const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
     const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-    const [activeFeature, setActiveFeature] = useState(null);
+    const [_activeFeature, setActiveFeature] = useState(null);
     const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
     return (<div className="min-h-screen bg-background overflow-x-hidden">
       {/* ── Sticky Navbar ────────────────────────────────────────────── */}

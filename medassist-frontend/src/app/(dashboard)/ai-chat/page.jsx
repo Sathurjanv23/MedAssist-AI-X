@@ -2,8 +2,8 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Send, User, RotateCcw, AlertTriangle, MessageSquare, Loader2, StopCircle } from "lucide-react";
-import { GlowCard, AIOrb, PageTransition, SectionHeader } from "@/components/common";
+import { Send, RotateCcw, AlertTriangle, MessageSquare, Loader2, StopCircle } from "lucide-react";
+import { GlowCard, AIOrb, PageTransition } from "@/components/common";
 import { aiApi } from "@/lib/api";
 import { useAuthStore } from "@/store/auth.store";
 import { formatTime } from "@/lib/utils";
