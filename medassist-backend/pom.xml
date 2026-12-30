@@ -32,6 +32,7 @@
         <lombok.mapstruct.binding.version>0.2.0</lombok.mapstruct.binding.version>
         <spotless-maven-plugin.version>2.43.0</spotless-maven-plugin.version>
         <maven-checkstyle-plugin.version>3.5.0</maven-checkstyle-plugin.version>
+        <jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
         <bucket4j.version>8.10.1</bucket4j.version>
         <flapdoodle.embed.mongo.version>4.11.0</flapdoodle.embed.mongo.version>
         <maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
@@ -335,6 +336,28 @@
                         <arg>-Xlint:rawtypes</arg>
                     </compilerArgs>
                 </configuration>
+            </plugin>
+
+            <!-- JaCoCo — code coverage instrumentation & XML/HTML reporting -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
             <!-- Checkstyle — static analysis for import hygiene & correctness -->
