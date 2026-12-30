@@ -19,7 +19,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2: Runtime — minimal Temurin JRE 17 image
 # ─────────────────────────────────────────────────────────────────────────────
-FROM eclipse-temurin:17.0.14_7-jre-alpine AS runtime
+FROM eclipse-temurin:24.0.2_12-jre-alpine AS runtime
 
 RUN addgroup -S medassist && adduser -S medassist -G medassist
 
