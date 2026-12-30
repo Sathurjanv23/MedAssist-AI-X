@@ -20,6 +20,8 @@
 
     <properties>
         <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <jjwt.version>0.12.6</jjwt.version>
         <springdoc.version>2.6.0</springdoc.version>
         <aws.sdk.version>2.27.21</aws.sdk.version>
@@ -28,9 +30,30 @@
         <commons.io.version>2.17.0</commons.io.version>
         <mapstruct.version>1.6.2</mapstruct.version>
         <lombok.mapstruct.binding.version>0.2.0</lombok.mapstruct.binding.version>
+        <bucket4j.version>8.10.1</bucket4j.version>
+        <flapdoodle.embed.mongo.version>4.11.0</flapdoodle.embed.mongo.version>
         <maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
         <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws.sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
 
@@ -177,14 +200,12 @@
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
-            <version>${aws.sdk.version}</version>
         </dependency>
 
         <!-- AWS SES — Transactional email service -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>ses</artifactId>
-            <version>${aws.sdk.version}</version>
         </dependency>
 
         <!-- ═══════════════════════════════════════════════════════════════════ -->
@@ -215,7 +236,7 @@
         <dependency>
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j-core</artifactId>
-            <version>8.10.1</version>
+            <version>${bucket4j.version}</version>
         </dependency>
 
         <!-- ═══════════════════════════════════════════════════════════════════ -->
@@ -240,23 +261,21 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>mongodb</artifactId>
-            <version>${testcontainers.version}</version>
             <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>${testcontainers.version}</version>
             <scope>test</scope>
         </dependency>
 
-    
-        <!-- Embedded MongoDB for Local Dev / Testing -->
+        <!-- Embedded MongoDB for test execution only (excluded from production JAR) -->
         <dependency>
             <groupId>de.flapdoodle.embed</groupId>
             <artifactId>de.flapdoodle.embed.mongo.spring3x</artifactId>
-            <version>4.11.0</version>
+            <version>${flapdoodle.embed.mongo.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -280,13 +299,15 @@
                 </configuration>
             </plugin>
 
-            <!-- Maven Compiler — Java 21 + Lombok + MapStruct annotation processing -->
+            <!-- Maven Compiler — Java 17 release compatibility + Lombok + MapStruct -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>17</source>
-                    <target>17</target>
+                    <release>${java.version}</release>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <showWarnings>true</showWarnings>
+                    <showDeprecation>true</showDeprecation>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
@@ -306,6 +327,10 @@
                     </annotationProcessorPaths>
                     <compilerArgs>
                         <arg>-parameters</arg>
+                        <arg>-Xlint:unchecked</arg>
+                        <arg>-Xlint:deprecation</arg>
+                        <arg>-Xlint:fallthrough</arg>
+                        <arg>-Xlint:rawtypes</arg>
                     </compilerArgs>
                 </configuration>
             </plugin>

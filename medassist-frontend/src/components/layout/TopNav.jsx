@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, Search, Activity, User, LogOut, Settings, HelpCircle, Loader2 } from "lucide-react";
+import { Bell, Search, Activity, User, LogOut, Settings, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore, useUIStore } from "@/store/auth.store";
@@ -43,7 +43,7 @@ export function TopNav() {
   const handleLogout = async () => {
     try {
       await authApi.logout();
-    } catch (e) {
+    } catch {
       // ignore
     } finally {
       logout();
