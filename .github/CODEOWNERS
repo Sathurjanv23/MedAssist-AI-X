@@ -1,0 +1,13 @@
+# Default repository owner
+* @Sathurjanv23
+
+# Backend & Security
+/medassist-backend/ @Sathurjanv23
+/medassist-backend/src/main/java/com/medassist/security/ @Sathurjanv23
+
+# Frontend
+/medassist-frontend/ @Sathurjanv23
+
+# CI/CD & Governance
+/.github/ @Sathurjanv23
+/docs/ @Sathurjanv23
