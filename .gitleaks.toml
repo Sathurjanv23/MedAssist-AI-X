@@ -1,0 +1,19 @@
+title = "MedAssist AI X Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist strictly scoped to synthetic test fixtures and placeholder templates"
+paths = [
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)\.env\.example$''',
+  '''medassist-backend/src/main/resources/application-(dev|test)\.properties$''',
+  '''medassist-backend/src/test/.*''',
+  '''medassist-frontend/tests/.*'''
+]
+regexes = [
+  '''REPLACE_WITH_AT_LEAST_64_CHARACTER_RANDOM_SECRET''',
+  '''synthetic-.*''',
+  '''AKIAEXAMPLE000000001'''
+]
