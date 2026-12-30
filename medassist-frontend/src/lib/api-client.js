@@ -1,8 +1,9 @@
 import axios from "axios";
+import { getPublicEnv } from "./env";
 // ─────────────────────────────────────────────────────────────────────────────
 // MedAssist AI X — Axios API Client with JWT Interceptor
 // ─────────────────────────────────────────────────────────────────────────────
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const API_BASE_URL = getPublicEnv().apiUrl;
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30000,
