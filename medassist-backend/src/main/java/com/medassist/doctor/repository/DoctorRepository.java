@@ -24,4 +24,3 @@ public interface DoctorRepository extends MongoRepository<Doctor, String> {
 
     List<Doctor> findBySpecializationAndVerifiedStatus(String specialization, String status);
 }
-

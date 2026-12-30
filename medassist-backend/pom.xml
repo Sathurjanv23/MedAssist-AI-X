@@ -30,6 +30,7 @@
         <commons.io.version>2.17.0</commons.io.version>
         <mapstruct.version>1.6.2</mapstruct.version>
         <lombok.mapstruct.binding.version>0.2.0</lombok.mapstruct.binding.version>
+        <spotless-maven-plugin.version>2.43.0</spotless-maven-plugin.version>
         <bucket4j.version>8.10.1</bucket4j.version>
         <flapdoodle.embed.mongo.version>4.11.0</flapdoodle.embed.mongo.version>
         <maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
@@ -332,6 +333,25 @@
                         <arg>-Xlint:fallthrough</arg>
                         <arg>-Xlint:rawtypes</arg>
                     </compilerArgs>
+                </configuration>
+            </plugin>
+
+            <!-- Spotless — deterministic Java formatting checks -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless-maven-plugin.version}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/main/java/com/medassist/admin/**/*.java</include>
+                            <include>src/main/java/com/medassist/doctor/**/*.java</include>
+                            <include>src/main/java/com/medassist/config/**/*.java</include>
+                        </includes>
+                        <removeUnusedImports/>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
                 </configuration>
             </plugin>
 
