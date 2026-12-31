@@ -9,7 +9,6 @@ import com.medassist.health.dto.response.ReportImportConfirmResponse;
 import com.medassist.health.model.HealthData;
 import com.medassist.health.service.ReportImportMapper;
 import com.medassist.report.model.MedicalReport;
-import com.medassist.user.model.MedicalProfile;
 import com.medassist.health.repository.HealthDataRepository;
 import com.medassist.user.repository.MedicalProfileRepository;
 import com.medassist.report.repository.MedicalReportRepository;
@@ -190,9 +189,14 @@ public class HealthServiceImpl implements HealthService {
             if (hd.getSleepData().getAvgHoursPerNight() != null) {
                 maxScore += 15;
                 double sleep = hd.getSleepData().getAvgHoursPerNight();
-                if (sleep >= 7 && sleep <= 9) { rawScore += 15; }
-                else if (sleep >= 6) { rawScore += 8; recommendations.add("Aim for 7-9 hours of sleep per night."); }
-                else { recommendations.add("Your sleep is significantly below recommended levels. Prioritize sleep health."); }
+                if (sleep >= 7 && sleep <= 9) {
+                    rawScore += 15;
+                } else if (sleep >= 6) {
+                    rawScore += 8;
+                    recommendations.add("Aim for 7-9 hours of sleep per night.");
+                } else {
+                    recommendations.add("Your sleep is significantly below recommended levels. Prioritize sleep health.");
+                }
             }
         }
 
@@ -202,10 +206,17 @@ public class HealthServiceImpl implements HealthService {
             if (hd.getActivityData().getStepsPerDay() != null) {
                 maxScore += 20;
                 int steps = hd.getActivityData().getStepsPerDay();
-                if (steps >= 10000) { rawScore += 20; insights.add("Excellent activity level!"); }
-                else if (steps >= 7500) { rawScore += 13; }
-                else if (steps >= 5000) { rawScore += 7; recommendations.add("Try to reach 10,000 steps per day."); }
-                else { recommendations.add("Increase your daily activity — even short walks help!"); }
+                if (steps >= 10000) {
+                    rawScore += 20;
+                    insights.add("Excellent activity level!");
+                } else if (steps >= 7500) {
+                    rawScore += 13;
+                } else if (steps >= 5000) {
+                    rawScore += 7;
+                    recommendations.add("Try to reach 10,000 steps per day.");
+                } else {
+                    recommendations.add("Increase your daily activity — even short walks help!");
+                }
             }
         }
 
