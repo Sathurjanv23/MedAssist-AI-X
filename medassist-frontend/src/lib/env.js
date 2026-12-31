@@ -18,9 +18,7 @@ function parseUrl(name, raw, allowedProtocols) {
     throw new Error(`Invalid ${name}: expected a valid URL.`);
   }
   if (!allowedProtocols.includes(parsed.protocol)) {
-    throw new Error(
-      `Invalid ${name}: protocol must be one of ${allowedProtocols.join(", ")}.`
-    );
+    throw new Error(`Invalid ${name}: protocol must be one of ${allowedProtocols.join(", ")}.`);
   }
   return raw.replace(/\/+$/, "");
 }

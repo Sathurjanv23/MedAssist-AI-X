@@ -1,25 +1,70 @@
-name: MedAssist Docker Compose Validation
+name: MedAssist Docker CI
 
 on:
   push:
     branches: [ main, master, dev ]
+    paths:
+      - '**/Dockerfile'
+      - '**/.dockerignore'
+      - 'medassist-backend/docker-compose.yml'
+      - '.github/workflows/docker-compose-ci.yml'
   pull_request:
     types: [opened, synchronize, reopened, edited]
     branches: [ main, master, dev, 'medassist/**' ]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: docker-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   compose-validate:
     name: Validate Docker Compose
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Validate docker-compose.yml
-        run: |
-          cd medassist-backend
-          docker compose -f docker-compose.yml config --quiet
+        working-directory: medassist-backend
+        run: docker compose -f docker-compose.yml config --quiet
+
+  build-images:
+    name: Build Container Images (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: compose-validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: backend
+            context: medassist-backend
+            file: medassist-backend/Dockerfile
+          - service: frontend
+            context: medassist-frontend
+            file: medassist-frontend/Dockerfile
+          - service: ocr-service
+            context: medassist-backend/docker/ocr-service
+            file: medassist-backend/docker/ocr-service/Dockerfile
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate Docker Build (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
