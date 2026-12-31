@@ -13,10 +13,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: frontend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build Frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
 
     steps:
       - name: Checkout Code
@@ -29,10 +36,26 @@ jobs:
           cache: 'npm'
           cache-dependency-path: medassist-frontend/package-lock.json
 
-      - name: Install Dependencies, Lint, Test & Build
-        run: |
-          cd medassist-frontend
-          npm ci
-          npm run lint
-          npm test
-          npm run build
+      - name: Install Dependencies
+        working-directory: medassist-frontend
+        run: npm ci
+
+      - name: Format Check
+        working-directory: medassist-frontend
+        run: npm run format:check --if-present
+
+      - name: Lint
+        working-directory: medassist-frontend
+        run: npm run lint
+
+      - name: Unit Tests
+        working-directory: medassist-frontend
+        run: npm test
+
+      - name: Production Build
+        working-directory: medassist-frontend
+        run: npm run build
+
+      - name: Typecheck
+        working-directory: medassist-frontend
+        run: npm run typecheck

@@ -4,8 +4,6 @@ import { NextResponse } from "next/server";
 // ─────────────────────────────────────────────────────────────────────────────
 const PUBLIC_ROUTES = ["/", "/login", "/register", "/about"];
 const AUTH_ROUTES = ["/login", "/register"];
-const ADMIN_ROUTES = ["/admin"];
-const DOCTOR_ROUTES = ["/doctor"];
 export function proxy(request) {
     const { pathname } = request.nextUrl;
     const token = request.cookies.get("medassist_token")?.value;
