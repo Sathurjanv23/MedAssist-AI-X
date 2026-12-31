@@ -1,4 +1,14 @@
-node_modules
-.next
 .git
-.env*.local
+.gitignore
+.next/
+out/
+build/
+node_modules/
+tests/
+.env
+.env.*
+!.env.example
+*.log
+README.md
+AGENTS.md
+CLAUDE.md

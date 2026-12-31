@@ -70,10 +70,14 @@ export function buildReportImportCandidates(report) {
     const item = report.labValues[i];
     if (!item || typeof item !== "object") continue;
 
-    const rawName = String(item.name || item.metric || "").trim().toLowerCase();
+    const rawName = String(item.name || item.metric || "")
+      .trim()
+      .toLowerCase();
     const targetMetric = METRIC_ALIASES[rawName] || null;
     const rawNum = parseMeasurementValue(item.value);
-    const rawUnit = String(item.unit || "").trim().toLowerCase();
+    const rawUnit = String(item.unit || "")
+      .trim()
+      .toLowerCase();
 
     if (!targetMetric) {
       candidates.push({
@@ -116,16 +120,38 @@ export function buildReportImportCandidates(report) {
     let normalizedValue = rawNum;
     let normalizedUnit = null;
     if (targetMetric === "weight_kg") {
-      if (rawUnit === "kg" || rawUnit === "kgs" || rawUnit === "kilogram" || rawUnit === "kilograms") {
+      if (
+        rawUnit === "kg" ||
+        rawUnit === "kgs" ||
+        rawUnit === "kilogram" ||
+        rawUnit === "kilograms"
+      ) {
         normalizedUnit = "kg";
-      } else if (rawUnit === "lb" || rawUnit === "lbs" || rawUnit === "pound" || rawUnit === "pounds") {
+      } else if (
+        rawUnit === "lb" ||
+        rawUnit === "lbs" ||
+        rawUnit === "pound" ||
+        rawUnit === "pounds"
+      ) {
         normalizedValue = Number(lbsToKg(rawNum));
         normalizedUnit = "kg";
       }
     } else if (targetMetric === "height_cm") {
-      if (rawUnit === "cm" || rawUnit === "centimetre" || rawUnit === "centimetres" || rawUnit === "centimeter" || rawUnit === "centimeters") {
+      if (
+        rawUnit === "cm" ||
+        rawUnit === "centimetre" ||
+        rawUnit === "centimetres" ||
+        rawUnit === "centimeter" ||
+        rawUnit === "centimeters"
+      ) {
         normalizedUnit = "cm";
-      } else if (rawUnit === "m" || rawUnit === "metre" || rawUnit === "metres" || rawUnit === "meter" || rawUnit === "meters") {
+      } else if (
+        rawUnit === "m" ||
+        rawUnit === "metre" ||
+        rawUnit === "metres" ||
+        rawUnit === "meter" ||
+        rawUnit === "meters"
+      ) {
         normalizedValue = rawNum * 100;
         normalizedUnit = "cm";
       } else if (rawUnit === "in" || rawUnit === "inch" || rawUnit === "inches") {
@@ -133,9 +159,20 @@ export function buildReportImportCandidates(report) {
         normalizedUnit = "cm";
       }
     } else if (targetMetric === "sleep_hours") {
-      if (rawUnit === "hr" || rawUnit === "hrs" || rawUnit === "hour" || rawUnit === "hours" || rawUnit === "h") {
+      if (
+        rawUnit === "hr" ||
+        rawUnit === "hrs" ||
+        rawUnit === "hour" ||
+        rawUnit === "hours" ||
+        rawUnit === "h"
+      ) {
         normalizedUnit = "hrs";
-      } else if (rawUnit === "min" || rawUnit === "mins" || rawUnit === "minute" || rawUnit === "minutes") {
+      } else if (
+        rawUnit === "min" ||
+        rawUnit === "mins" ||
+        rawUnit === "minute" ||
+        rawUnit === "minutes"
+      ) {
         normalizedValue = rawNum / 60;
         normalizedUnit = "hrs";
       }
@@ -144,9 +181,21 @@ export function buildReportImportCandidates(report) {
         normalizedUnit = "steps";
       }
     } else if (targetMetric === "water_litres") {
-      if (rawUnit === "l" || rawUnit === "litre" || rawUnit === "litres" || rawUnit === "liter" || rawUnit === "liters") {
+      if (
+        rawUnit === "l" ||
+        rawUnit === "litre" ||
+        rawUnit === "litres" ||
+        rawUnit === "liter" ||
+        rawUnit === "liters"
+      ) {
         normalizedUnit = "L";
-      } else if (rawUnit === "ml" || rawUnit === "millilitre" || rawUnit === "millilitres" || rawUnit === "milliliter" || rawUnit === "milliliters") {
+      } else if (
+        rawUnit === "ml" ||
+        rawUnit === "millilitre" ||
+        rawUnit === "millilitres" ||
+        rawUnit === "milliliter" ||
+        rawUnit === "milliliters"
+      ) {
         normalizedValue = rawNum / 1000;
         normalizedUnit = "L";
       }
@@ -165,16 +214,15 @@ export function buildReportImportCandidates(report) {
         dateNeedsReview,
         source: `report:${reportId}`,
         supported: false,
-        reason: rawUnit ? `Unsupported unit "${item.unit}" for ${targetMetric}` : `Missing unit for ${targetMetric}`,
+        reason: rawUnit
+          ? `Unsupported unit "${item.unit}" for ${targetMetric}`
+          : `Missing unit for ${targetMetric}`,
         selected: false,
       });
       continue;
     }
 
-    if (
-      (targetMetric === "weight_kg" || targetMetric === "height_cm") &&
-      normalizedValue <= 0
-    ) {
+    if ((targetMetric === "weight_kg" || targetMetric === "height_cm") && normalizedValue <= 0) {
       candidates.push({
         id: `${reportId}-${i}`,
         name: item.name || targetMetric,
