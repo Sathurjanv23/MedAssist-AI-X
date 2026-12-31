@@ -1,21 +1,29 @@
-FROM python:3.11-slim
+FROM python:3.11.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 # Install Tesseract OCR + language packs (English, Tamil, Sinhala)
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-eng \
     tesseract-ocr-tam \
     tesseract-ocr-sin \
     libglib2.0-0 \
-    libgl1-mesa-glx \
+    libgl1 \
     && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd --system --gid 1001 ocruser && \
+    useradd --system --uid 1001 --gid 1001 --no-create-home ocruser
 
 WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py .
+COPY --chown=ocruser:ocruser app.py .
+
+USER ocruser
 
 EXPOSE 5001
 
