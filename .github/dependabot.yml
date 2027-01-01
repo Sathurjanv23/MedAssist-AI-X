@@ -5,12 +5,21 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # AWS SDK 2.30+ defaults to Apache5HttpClient requiring httpclient5 5.4+,
+      # which conflicts with Spring Boot 3.3.4 managed httpclient5 5.3.x.
+      - dependency-name: "software.amazon.awssdk:bom"
+        versions: [">= 2.30.0"]
 
   - package-ecosystem: "npm"
     directory: "/medassist-frontend"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # Keep @types/node aligned with Node 20 LTS (Dockerfile node:20-alpine & CI)
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "pip"
     directory: "/medassist-backend/docker/ocr-service"
@@ -23,6 +32,12 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    ignore:
+      # Keep backend container images pinned to Java 17 LTS until a coordinated JDK upgrade
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "maven"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

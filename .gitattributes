@@ -1,0 +1,21 @@
+# Enforce consistent LF line endings across Windows, macOS, and Linux
+# so Prettier ("endOfLine": "lf"), Spotless, Checkstyle, and bash scripts
+# behave identically in local development and CI.
+* text=auto eol=lf
+
+# Windows scripts may use CRLF locally if needed
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Explicitly binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.jar binary
