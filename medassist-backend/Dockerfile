@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.7
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stage 1: Build — Maven 3.9 + Temurin JDK 17 (reproducible dependency cache)
+# Stage 1: Build — Maven 3.9 + Temurin JDK 21 LTS (reproducible dependency cache)
 # ─────────────────────────────────────────────────────────────────────────────
-FROM maven:3.9.9-eclipse-temurin-17-alpine AS builder
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /build
 
@@ -17,9 +17,9 @@ RUN --mount=type=cache,target=/root/.m2 \
     cp target/medassist-backend-*.jar target/app.jar
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stage 2: Runtime — minimal Temurin JRE 17 image
+# Stage 2: Runtime — minimal Temurin JRE 21 LTS image
 # ─────────────────────────────────────────────────────────────────────────────
-FROM eclipse-temurin:17.0.14_7-jre-alpine AS runtime
+FROM eclipse-temurin:21-jre-alpine AS runtime
 
 RUN addgroup -S medassist && adduser -S medassist -G medassist
 
