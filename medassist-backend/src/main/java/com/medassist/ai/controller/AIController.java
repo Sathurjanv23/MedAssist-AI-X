@@ -6,8 +6,6 @@ import com.medassist.common.response.ApiResponse;
 import com.medassist.ai.dto.request.ChatRequest;
 import com.medassist.ai.dto.request.SymptomRequest;
 import com.medassist.ai.dto.response.ChatResponse;
-import com.medassist.ai.model.AiChat;
-import com.medassist.ai.model.OllamaModels;
 import com.medassist.user.dto.response.UserResponse;
 import com.medassist.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
