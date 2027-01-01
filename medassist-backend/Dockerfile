@@ -3,7 +3,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 1: Build — Maven 3.9 + Temurin JDK 21 LTS (reproducible dependency cache)
 # ─────────────────────────────────────────────────────────────────────────────
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
+FROM maven:3.10.2-eclipse-temurin-27-alpine AS builder
 
 WORKDIR /build
 
