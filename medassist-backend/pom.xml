@@ -25,7 +25,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <springdoc.version>2.6.0</springdoc.version>
         <aws.sdk.version>2.27.21</aws.sdk.version>
-        <testcontainers.version>1.20.2</testcontainers.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
         <commons.lang.version>3.22.0</commons.lang.version>
         <commons.io.version>2.22.0</commons.io.version>
         <mapstruct.version>1.7.0</mapstruct.version>
@@ -263,13 +263,13 @@
         <!-- Testcontainers — Embedded MongoDB/Redis for integration tests -->
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>mongodb</artifactId>
+            <artifactId>testcontainers-mongodb</artifactId>
             <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
 
