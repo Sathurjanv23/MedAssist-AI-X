@@ -24,7 +24,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <jjwt.version>0.12.6</jjwt.version>
         <springdoc.version>2.6.0</springdoc.version>
-        <aws.sdk.version>2.27.21</aws.sdk.version>
+        <aws.sdk.version>2.61.8</aws.sdk.version>
         <testcontainers.version>2.0.5</testcontainers.version>
         <commons.lang.version>3.22.0</commons.lang.version>
         <commons.io.version>2.22.0</commons.io.version>
