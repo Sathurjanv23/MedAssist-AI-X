@@ -21,6 +21,12 @@ RUN --mount=type=cache,target=/root/.m2 \
 # ─────────────────────────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jre-alpine AS runtime
 
+LABEL org.opencontainers.image.title="MedAssist AI X Backend" \
+      org.opencontainers.image.description="Spring Boot healthcare platform backend (Java 21 LTS runtime)" \
+      org.opencontainers.image.source="https://github.com/Sathurjanv23/MedAssist-AI-X"
+
+ENV TZ=UTC
+
 RUN addgroup -S medassist && adduser -S medassist -G medassist
 
 WORKDIR /app
@@ -32,7 +38,7 @@ USER medassist
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+    CMD wget -qO- --timeout=5 http://127.0.0.1:8080/actuator/health || exit 1
 
 ENTRYPOINT ["java", \
     "-XX:+UseContainerSupport", \
