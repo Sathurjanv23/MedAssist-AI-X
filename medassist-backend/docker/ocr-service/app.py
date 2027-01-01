@@ -6,7 +6,7 @@ Supports: English, Tamil (tam), Sinhala (sin)
 from flask import Flask, request, jsonify
 import pytesseract
 from PIL import Image
-import fitz  # PyMuPDF — for PDF → image conversion
+import pymupdf  # PyMuPDF — for PDF → image conversion
 import base64
 import io
 import requests
@@ -19,11 +19,11 @@ logger = logging.getLogger(__name__)
 
 def pdf_to_images(pdf_bytes: bytes) -> list:
     """Convert all pages of a PDF to PIL images."""
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     images = []
     for page_num in range(len(doc)):
         page = doc[page_num]
-        mat = fitz.Matrix(2, 2)   # 2x zoom for better OCR quality
+        mat = pymupdf.Matrix(2, 2)   # 2x zoom for better OCR quality
         pix = page.get_pixmap(matrix=mat)
         img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
         images.append(img)
